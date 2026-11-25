@@ -260,8 +260,14 @@ inline void startMotorMove(MotorMoveState &state, long target1, long target2, fl
   tic1.setTargetPosition(target1);
   tic2.setTargetPosition(target2);
 
-  float travel_seconds1 = (float)abs(target1 - arduino_pos1) / steps_per_sec1;
-  float travel_seconds2 = (float)abs(target2 - arduino_pos2) / steps_per_sec2;
+  float travel_seconds1 = 0.0f;
+  float travel_seconds2 = 0.0f;
+  if (target1 != arduino_pos1 && steps_per_sec1 > 0) {
+    travel_seconds1 = (float)abs(target1 - arduino_pos1) / steps_per_sec1;
+  }
+  if (target2 != arduino_pos2 && steps_per_sec2 > 0) {
+    travel_seconds2 = (float)abs(target2 - arduino_pos2) / steps_per_sec2;
+  }
   float travel_seconds = max(travel_seconds1, travel_seconds2);
 
   state.target1 = target1;
