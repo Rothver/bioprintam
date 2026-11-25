@@ -73,8 +73,9 @@ extern PendingMove pendingMove;
 
 // ==================== PAGE DRAWING FUNCTIONS ====================
 // Forward declarations for helpers called before their definitions in this file
-void drawHomeButton(int x, int y, const char* label, float value, const char* unit);
-void drawParameterSummary(int x, int y, const char* label, float value, const char* unit);
+void drawHomeButton(int x, int y, const char* label, float value, const char* unit, bool inUse = true);
+void drawParameterSummary(int x, int y, const char* label, float value, const char* unit, bool inUse = true);
+void drawSyringeTargetLine(int motor, int x, int y, bool showPosition);
 void getCurrentPageInfo(const char** title, const char** unit);
 
 
@@ -482,23 +483,8 @@ void drawHomingPage() {
   
   display.setCursor(50, 360);
   display.print("2. Moving to volume position");
-  if (selectedVol1 > 0 && selectedVol2 > 0) {
-    long target1 = volumeToPosition(selectedVol1);
-    long target2 = volumeToPosition(selectedVol2);
-    display.setCursor(65, 390);
-    display.print("M1: ");
-    display.print(selectedVol1, 1);
-    display.print("mL -> pos ");
-    display.print(target1);
-    display.setCursor(65, 420);
-    display.print("M2: ");
-    display.print(selectedVol2, 1);
-    display.print("mL -> pos ");
-    display.print(target2);
-  } else {
-    display.setCursor(65, 390);
-    display.print("(10mL = position 11600)");
-  }
+  drawSyringeTargetLine(1, 65, 390, true);
+  drawSyringeTargetLine(2, 65, 420, true);
   
   display.setCursor(80, 480);
   display.print("Please wait...");
@@ -541,21 +527,8 @@ void drawLoadingSyringesPage() {
   
   display.setCursor(50, 450);
   display.print("Target volumes:");
-  if (selectedVol1 > 0 && selectedVol2 > 0) {
-    display.setCursor(50, 480);
-    display.print("M1: ");
-    display.print(selectedVol1, 1);
-    display.print("mL");
-    display.setCursor(50, 510);
-    display.print("M2: ");
-    display.print(selectedVol2, 1);
-    display.print("mL");
-  } else {
-    display.setCursor(50, 480);
-    display.print("M1: 10.0 mL (max)");
-    display.setCursor(50, 510);
-    display.print("M2: 10.0 mL (max)");
-  }
+  drawSyringeTargetLine(1, 50, 480, false);
+  drawSyringeTargetLine(2, 50, 510, false);
   
   drawActionButton(90, 580, 300, 80, 10, CONFIRM_COLOR, "BEGIN", &FreeSansBold18pt7b, BUTTON_TEXT_COLOR, "HOMING");
 
@@ -593,27 +566,8 @@ void drawWaitingForSyringesPage() {
   
   display.setCursor(50, 490);
   display.print("Target volumes:");
-  if (selectedVol1 > 0 && selectedVol2 > 0) {
-    long target1 = volumeToPosition(selectedVol1);
-    long target2 = volumeToPosition(selectedVol2);
-    display.setCursor(50, 520);
-    display.print("M1: ");
-    display.print(selectedVol1, 1);
-    display.print("mL (pos ");
-    display.print(target1);
-    display.print(")");
-    display.setCursor(50, 550);
-    display.print("M2: ");
-    display.print(selectedVol2, 1);
-    display.print("mL (pos ");
-    display.print(target2);
-    display.print(")");
-  } else {
-    display.setCursor(50, 520);
-    display.print("M1: 10.0 mL (pos 11600)");
-    display.setCursor(50, 550);
-    display.print("M2: 10.0 mL (pos 11600)");
-  }
+  drawSyringeTargetLine(1, 50, 520, true);
+  drawSyringeTargetLine(2, 50, 550, true);
   
   drawActionButton(90, 600, 300, 80, 10, CONFIRM_COLOR, "SYRINGES", &FreeSansBold18pt7b, BUTTON_TEXT_COLOR, "LOADED");
   
@@ -630,8 +584,8 @@ void drawHomePage() {
   display.print("PARAMETER CONTROL");
   
   drawHomeButton(40, 120, "Temperature", selectedTemp, "C");
-  drawHomeButton(40, 230, "Volume 1", selectedVol1, "mL");
-  drawHomeButton(40, 340, "Volume 2", selectedVol2, "mL");
+  drawHomeButton(40, 230, "Volume 1", selectedVol1, "mL", syringeInUse(1));
+  drawHomeButton(40, 340, "Volume 2", selectedVol2, "mL", syringeInUse(2));
   drawHomeButton(40, 450, "Concentration", selectedConc, "%");
   
   // CONTINUE button (left)
@@ -643,8 +597,12 @@ void drawHomePage() {
   display.endBuffering();
 }
 
-void drawHomeButton(int x, int y, const char* label, float value, const char* unit) {
-  display.fillRoundRect(x, y, 400, 90, 10, BUTTON_COLOR);
+void drawHomeButton(int x, int y, const char* label, float value, const char* unit, bool inUse) {
+  if (inUse) {
+    display.fillRoundRect(x, y, 400, 90, 10, BUTTON_COLOR);
+  } else {
+    display.fillRoundRect(x, y, 400, 90, 10, DISABLED_COLOR);
+  }
   
   display.setFont(&FreeSansBold12pt7b);
   display.setTextColor(BUTTON_TEXT_COLOR);
@@ -653,7 +611,9 @@ void drawHomeButton(int x, int y, const char* label, float value, const char* un
   
   display.setFont(&FreeSans9pt7b);
   display.setCursor(x + 15, y + 65);
-  if (value < 0) {
+  if (!inUse) {
+    display.print("Not used");
+  } else if (value < 0) {
     display.print("Not Set");
   } else {
     display.print("Selected: ");
@@ -790,10 +750,10 @@ void drawPrintConfirmPage() {
   drawParameterSummary(40, yPos, "Temperature:", selectedTemp, "C");
   yPos += lineHeight;
   
-  drawParameterSummary(40, yPos, "Volume 1:", selectedVol1, "mL");
+  drawParameterSummary(40, yPos, "Volume 1:", selectedVol1, "mL", syringeInUse(1));
   yPos += lineHeight;
   
-  drawParameterSummary(40, yPos, "Volume 2:", selectedVol2, "mL");
+  drawParameterSummary(40, yPos, "Volume 2:", selectedVol2, "mL", syringeInUse(2));
   yPos += lineHeight;
   
   drawParameterSummary(40, yPos, "Concentration:", selectedConc, "%");
@@ -810,7 +770,7 @@ void drawPrintConfirmPage() {
   display.endBuffering();
 }
 
-void drawParameterSummary(int x, int y, const char* label, float value, const char* unit) {
+void drawParameterSummary(int x, int y, const char* label, float value, const char* unit, bool inUse) {
   display.setFont(&FreeSansBold12pt7b);
   display.setTextColor(TEXT_COLOR);
   display.setCursor(x, y);
@@ -818,7 +778,9 @@ void drawParameterSummary(int x, int y, const char* label, float value, const ch
   
   display.setFont(&FreeSansBold12pt7b);
   display.setCursor(x, y + 40);
-  if (value < 0) {
+  if (!inUse) {
+    display.print("Not used");
+  } else if (value < 0) {
     display.print("Not Set");
   } else {
     if (unit[0] == '%') {
@@ -836,6 +798,28 @@ void drawParameterSummary(int x, int y, const char* label, float value, const ch
         display.print(unit);
       }
     }
+  }
+}
+
+void drawSyringeTargetLine(int motor, int x, int y, bool showPosition) {
+  display.setCursor(x, y);
+  display.print(syringeName(motor));
+  display.print(": ");
+  if (!syringeInUse(motor)) {
+    display.print("not used");
+    return;
+  }
+  float volume = effectiveVolume(motor);
+  if (volume < 0) {
+    display.print("not set");
+    return;
+  }
+  display.print(volume, 1);
+  display.print(" mL");
+  if (showPosition) {
+    display.print(" (pos ");
+    display.print(volumeToPosition(volume));
+    display.print(")");
   }
 }
 
@@ -1683,11 +1667,11 @@ void handleHomeTouch(int x, int y) {
       currentPage = TEMPERATURE_PAGE;
       tempSelection = selectedTemp;
       drawParameterPage((int*)TEMP_OPTIONS, NUM_TEMP_OPTIONS, "Temperature", "C");
-    } else if (y >= 230 && y <= 320) {
+    } else if (y >= 230 && y <= 320 && syringeInUse(1)) {
       currentPage = VOLUME1;
       tempSelection = selectedVol1;
       drawParameterPage((int*)VOL_OPTIONS, NUM_VOL_OPTIONS, "Volume 1", "mL");
-    } else if (y >= 340 && y <= 430) {
+    } else if (y >= 340 && y <= 430 && syringeInUse(2)) {
       currentPage = VOLUME2;
       tempSelection = selectedVol2;
       drawParameterPage((int*)VOL_OPTIONS, NUM_VOL_OPTIONS, "Volume 2", "mL");
@@ -1700,7 +1684,8 @@ void handleHomeTouch(int x, int y) {
   
   // CONTINUE button
   if (x >= 40 && x <= 220 && y >= 600 && y <= 680) {
-    if (selectedTemp < 0 || selectedVol1 < 0 || selectedVol2 < 0 || selectedConc < 0) {
+    if (selectedTemp < 0 || selectedConc < 0 ||
+        (syringeInUse(1) && selectedVol1 < 0) || (syringeInUse(2) && selectedVol2 < 0)) {
       currentPage = ERROR_PAGE;
       drawErrorPage("Please specify all parameters");
     } else {
@@ -1849,7 +1834,7 @@ void handlePrintConfirmTouch(int x, int y) {
     // Skip executeLoad - motors are already positioned from homing!
     setState(LOAD);
     
-    if (!executeSetup(config, selectedVol1, selectedVol2, selectedConc)) {
+    if (!executeSetup(config, effectiveVolume(1), effectiveVolume(2), selectedConc)) {
       drawErrorPage("Setup failed");
       drawHeatIndicator();
       currentPage = ERROR_PAGE;
@@ -2153,8 +2138,14 @@ void handleWaitingForSyringesTouch(int x, int y) {
   if (x >= 90 && x <= 390 && y >= 600 && y <= 680) {
 
     // Move motors to the target volume positions
-    long target1 = volumeToPosition(selectedVol1);
-    long target2 = volumeToPosition(selectedVol2);
+    long target1 = arduino_pos1;
+    long target2 = arduino_pos2;
+    if (syringeInUse(1)) {
+      target1 = volumeToPosition(selectedVol1);
+    }
+    if (syringeInUse(2)) {
+      target2 = volumeToPosition(selectedVol2);
+    }
     
     pendingMove.arm(target1, target2, 2.0,
                     drawHomingPage, goToPrintConfirmPage, goToWaitingForSyringesPage,
