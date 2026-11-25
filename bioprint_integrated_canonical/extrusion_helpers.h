@@ -209,7 +209,7 @@ ExtrusionValidation validateExtrusion(SystemConfig &config, float total_volume_m
     float speed_mms = (motor == 1) ? speed1_mms : speed2_mms;
     float vol_ml = (motor == 1) ? vol1_to_dispense : vol2_to_dispense;
     float ratio = (motor == 1) ? config.ratio1 : config.ratio2;
-    String motor_name = (motor == 1) ? "M1" : "M2";
+    String motor_name = (motor == 1) ? "L" : "R";
     
     // Skip if motor doesn't need to move
     if (vol_ml < MIN_DISPENSE_VOLUME_ML) continue;

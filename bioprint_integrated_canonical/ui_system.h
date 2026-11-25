@@ -57,9 +57,9 @@ inline float effectiveVolume(int motor) {
 
 inline const char* syringeName(int motor) {
   if (motor == 1) {
-    return "Left";
+    return "L";
   }
-  return "Right";
+  return "R";
 }
 
 // Font constants (from GigaDisplay library)
@@ -309,9 +309,9 @@ void drawCalibrationInProgressPage() {
   display.setCursor(80, 600);
   display.print("Current positions:");
   display.setCursor(80, 630);
-  display.print("M1: ");
+  display.print("L: ");
   display.print(arduino_pos1);
-  display.print("  M2: ");
+  display.print("  R: ");
   display.print(arduino_pos2);
 
   drawCancelButton();
@@ -371,11 +371,11 @@ void drawShuttingDownPage() {
   display.setCursor(80, 430);
   display.print("Current positions:");
   display.setCursor(80, 465);
-  display.print("M1: ");
+  display.print("L: ");
   display.print(arduino_pos1);
   display.print(" steps");
   display.setCursor(80, 500);
-  display.print("M2: ");
+  display.print("R: ");
   display.print(arduino_pos2);
   display.print(" steps");
   
@@ -490,11 +490,11 @@ void drawHomingPage() {
   display.print("Please wait...");
   
   display.setCursor(80, 540);
-  display.print("M1: ");
+  display.print("L: ");
   display.print(arduino_pos1);
   display.print(" steps");
   display.setCursor(80, 570);
-  display.print("M2: ");
+  display.print("R: ");
   display.print(arduino_pos2);
   display.print(" steps");
 
@@ -584,8 +584,8 @@ void drawHomePage() {
   display.print("PARAMETER CONTROL");
   
   drawHomeButton(40, 120, "Temperature", selectedTemp, "C");
-  drawHomeButton(40, 230, "Volume 1", selectedVol1, "mL", syringeInUse(1));
-  drawHomeButton(40, 340, "Volume 2", selectedVol2, "mL", syringeInUse(2));
+  drawHomeButton(40, 230, "Volume L", selectedVol1, "mL", syringeInUse(1));
+  drawHomeButton(40, 340, "Volume R", selectedVol2, "mL", syringeInUse(2));
   drawHomeButton(40, 450, "Concentration", selectedConc, "%");
   
   // CONTINUE button (left)
@@ -750,10 +750,10 @@ void drawPrintConfirmPage() {
   drawParameterSummary(40, yPos, "Temperature:", selectedTemp, "C");
   yPos += lineHeight;
   
-  drawParameterSummary(40, yPos, "Volume 1:", selectedVol1, "mL", syringeInUse(1));
+  drawParameterSummary(40, yPos, "Volume L:", selectedVol1, "mL", syringeInUse(1));
   yPos += lineHeight;
   
-  drawParameterSummary(40, yPos, "Volume 2:", selectedVol2, "mL", syringeInUse(2));
+  drawParameterSummary(40, yPos, "Volume R:", selectedVol2, "mL", syringeInUse(2));
   yPos += lineHeight;
   
   drawParameterSummary(40, yPos, "Concentration:", selectedConc, "%");
@@ -1109,11 +1109,11 @@ void drawExtrusionSetupPage() {
   display.setCursor(50, 440);
   display.print("Remaining:");
   display.setCursor(50, 470);
-  display.print("M1: ");
+  display.print("L: ");
   display.print(config.remaining1, 2);
   display.print(" mL");
   display.setCursor(50, 500);
-  display.print("M2: ");
+  display.print("R: ");
   display.print(config.remaining2, 2);
   display.print(" mL");
   
@@ -1149,12 +1149,12 @@ void drawPostExtrusionOptionsPage() {
   display.setCursor(50, 220);
   display.print("Dispensed this cycle:");
   display.setCursor(50, 250);
-  display.print("M1: ");
+  display.print("L: ");
   float cycle_disp1 = config.dispensed1 - cycleStartDispensed1;
   display.print(cycle_disp1, 2);
   display.print(" mL");
   display.setCursor(50, 280);
-  display.print("M2: ");
+  display.print("R: ");
   float cycle_disp2 = config.dispensed2 - cycleStartDispensed2;
   display.print(cycle_disp2, 2);
   display.print(" mL");
@@ -1162,11 +1162,11 @@ void drawPostExtrusionOptionsPage() {
   display.setCursor(50, 330);
   display.print("Remaining:");
   display.setCursor(50, 360);
-  display.print("M1: ");
+  display.print("L: ");
   display.print(config.remaining1, 2);
   display.print(" mL");
   display.setCursor(50, 390);
-  display.print("M2: ");
+  display.print("R: ");
   display.print(config.remaining2, 2);
   display.print(" mL");
   
@@ -1238,22 +1238,22 @@ void drawReadyToPrintPage() {
   display.setCursor(50, 230);
   display.print("Remaining:");
   display.setCursor(50, 260);
-  display.print("M1: ");
+  display.print("L: ");
   display.print(config.remaining1, 2);
   display.print(" mL");
   display.setCursor(50, 290);
-  display.print("M2: ");
+  display.print("R: ");
   display.print(config.remaining2, 2);
   display.print(" mL");
   
   display.setCursor(50, 340);
   display.print("Dispensed:");
   display.setCursor(50, 370);
-  display.print("M1: ");
+  display.print("L: ");
   display.print(config.dispensed1, 2);
   display.print(" mL");
   display.setCursor(50, 400);
-  display.print("M2: ");
+  display.print("R: ");
   display.print(config.dispensed2, 2);
   display.print(" mL");
   
@@ -1311,25 +1311,25 @@ void drawPrintingPage() {
   display.setCursor(50, 320);
   display.print("Remaining:");
   display.setCursor(50, 350);
-  display.print("M1: ");
+  display.print("L: ");
   display.print(config.remaining1, 2);
   display.print(" mL");
   display.setCursor(50, 380);
-  display.print("M2: ");
+  display.print("R: ");
   display.print(config.remaining2, 2);
   display.print(" mL");
   
   display.setCursor(50, 430);
   display.print("This Cycle:");
   display.setCursor(50, 460);
-  display.print("M1: ");
+  display.print("L: ");
   float cycle_disp1 = config.dispensed1 - cycleStartDispensed1;
   display.print(cycle_disp1, 2);
   display.print(" / ");
   display.print(cycleTargetVol1, 2);
   display.print(" mL");
   display.setCursor(50, 490);
-  display.print("M2: ");
+  display.print("R: ");
   float cycle_disp2 = config.dispensed2 - cycleStartDispensed2;
   display.print(cycle_disp2, 2);
   display.print(" / ");
@@ -1392,11 +1392,11 @@ void drawPrintDonePage() {
   display.setCursor(80, 300);
   display.print("Total Dispensed:");
   display.setCursor(80, 340);
-  display.print("M1: ");
+  display.print("L: ");
   display.print(config.dispensed1, 2);
   display.print(" mL");
   display.setCursor(80, 370);
-  display.print("M2: ");
+  display.print("R: ");
   display.print(config.dispensed2, 2);
   display.print(" mL");
   
@@ -1670,11 +1670,11 @@ void handleHomeTouch(int x, int y) {
     } else if (y >= 230 && y <= 320 && syringeInUse(1)) {
       currentPage = VOLUME1;
       tempSelection = selectedVol1;
-      drawParameterPage((int*)VOL_OPTIONS, NUM_VOL_OPTIONS, "Volume 1", "mL");
+      drawParameterPage((int*)VOL_OPTIONS, NUM_VOL_OPTIONS, "Volume L", "mL");
     } else if (y >= 340 && y <= 430 && syringeInUse(2)) {
       currentPage = VOLUME2;
       tempSelection = selectedVol2;
-      drawParameterPage((int*)VOL_OPTIONS, NUM_VOL_OPTIONS, "Volume 2", "mL");
+      drawParameterPage((int*)VOL_OPTIONS, NUM_VOL_OPTIONS, "Volume R", "mL");
     } else if (y >= 450 && y <= 540) {
       currentPage = CONCENTRATION;
       tempSelection = selectedConc;

@@ -153,11 +153,11 @@ void getCurrentPageInfo(const char** title, const char** unit) {
       *unit  = "C";
       break;
     case VOLUME1:
-      *title = "Volume 1";
+      *title = "Volume L";
       *unit  = "mL";
       break;
     case VOLUME2:
-      *title = "Volume 2";
+      *title = "Volume R";
       *unit  = "mL";
       break;
     case CONCENTRATION:
