@@ -34,6 +34,34 @@ extern float cycleStartDispensed1, cycleStartDispensed2;
 extern float cycleTargetVol1, cycleTargetVol2;
 extern SystemState current_state;
 
+// ==================== SYRINGE SELECTION HELPERS ====================
+inline bool syringeInUse(int motor) {
+  if (selectedConc < 0) {
+    return true;
+  }
+  if (motor == 1) {
+    return selectedConc > 0;
+  }
+  return selectedConc < 100;
+}
+
+inline float effectiveVolume(int motor) {
+  if (!syringeInUse(motor)) {
+    return 0.0f;
+  }
+  if (motor == 1) {
+    return selectedVol1;
+  }
+  return selectedVol2;
+}
+
+inline const char* syringeName(int motor) {
+  if (motor == 1) {
+    return "Left";
+  }
+  return "Right";
+}
+
 // Font constants (from GigaDisplay library)
 extern const GFXfont FreeSansBold18pt7b;
 extern const GFXfont FreeSansBold12pt7b;
