@@ -131,6 +131,19 @@ bool readNewTouch(int &touchX, int &touchY) {
   return true;
 }
 
+// EMERGENCY OFF: Kills heat, halts both motors, abandons any extrusion in progress.
+void triggerEmergencyOff() {
+  heatControlEnabled = false;
+  analogWrite(MOSFET_PIN, 0);
+  emergencyHalt();
+  pendingMove.active = false;
+  isPrinting = false;
+  extrusionPhase = PHASE_NONE;  // otherwise the next print resumes mid-phase
+  logFault("user", "EMERGENCY OFF pressed: heat off, motors halted");
+  drawErrorPage("Emergency off pressed");
+  currentPage = ERROR_PAGE;
+}
+
 // ==================== UTILITY FUNCTIONS ====================
 // Motor conversion helpers now delegated to libraries/motor_controller.h
 // See motor_controller.h for: mlToSteps, mmsToStepsPerSec, stepsPerSecToTicUnits
@@ -225,6 +238,13 @@ void setup() {
 // ==================== MAIN LOOP ====================
 void loop() {
 
+  int touchX, touchY;
+  bool touched = readNewTouch(touchX, touchY);
+  if (touched && isEmergencyOffTouch(touchX, touchY)) {
+    triggerEmergencyOff();
+    return;
+  }
+
   // ---- 1. Temperature update (timer-gated) ----
   static unsigned long lastTempUpdate = 0;
   static bool tempsUpdated = false;
@@ -278,8 +298,7 @@ void loop() {
 
     // Poll touch here (rather than falling through to section 4's shared
     // dispatch) since this block always returns before reaching it.
-    int touchX, touchY;
-    if (readNewTouch(touchX, touchY)) {
+    if (touched) {
       handleRetractingToZeroTouch(touchX, touchY);
     }
 
@@ -307,8 +326,7 @@ void loop() {
 
     // CANCEL: checked before polling so a move that just arrived can't be
     // cancelled after its onArrived page has already been shown.
-    int touchX, touchY;
-    if (readNewTouch(touchX, touchY) && isCancelButtonTouch(touchX, touchY)) {
+    if (touched && isCancelButtonTouch(touchX, touchY)) {
       pendingMove.active = false;
       emergencyHalt();
       logFault("user", "CANCEL pressed: motors halted, move abandoned");
@@ -405,23 +423,7 @@ void loop() {
   }
 
   // ---- 4. Touch input dispatch ----
-  int touchX, touchY;
-  if (readNewTouch(touchX, touchY)) {
-    // EMERGENCY OFF: Kills heat, halts both motors, abandons any extrusion in progress.
-    if (heatControlEnabled &&
-        touchX >= EMERGENCY_BTN_X && touchX <= EMERGENCY_BTN_X + EMERGENCY_BTN_W &&
-        touchY >= EMERGENCY_BTN_Y && touchY <= EMERGENCY_BTN_Y + EMERGENCY_BTN_H) {
-      heatControlEnabled = false;
-      analogWrite(MOSFET_PIN, 0);
-      emergencyHalt();
-      isPrinting = false;
-      extrusionPhase = PHASE_NONE;  // otherwise the next print resumes mid-phase
-      logFault("user", "EMERGENCY OFF pressed: heat off, motors halted");
-      drawErrorPage("Emergency off pressed");
-      currentPage = ERROR_PAGE;
-      return;
-    }
-
+  if (touched) {
     switch (currentPage) {
       case MOTOR_ZERO_CHECK:
         handleMotorZeroCheckTouch(touchX, touchY);
