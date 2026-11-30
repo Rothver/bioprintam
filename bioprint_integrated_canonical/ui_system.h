@@ -154,6 +154,17 @@ bool isCancelButtonTouch(int x, int y) {
          y >= CANCEL_BTN_Y && y <= CANCEL_BTN_Y + CANCEL_BTN_H;
 }
 
+void drawEmergencyOffButton() {
+  uint16_t color = heatControlEnabled ? HEAT_ACTIVE_COLOR : CANCEL_COLOR;
+  drawActionButton(EMERGENCY_BTN_X, EMERGENCY_BTN_Y, EMERGENCY_BTN_W, EMERGENCY_BTN_H, 10, color,
+                   "EMERGENCY", &FreeSans9pt7b, BUTTON_TEXT_COLOR, "OFF");
+}
+
+bool isEmergencyOffTouch(int x, int y) {
+  return x >= EMERGENCY_BTN_X && x <= EMERGENCY_BTN_X + EMERGENCY_BTN_W &&
+         y >= EMERGENCY_BTN_Y && y <= EMERGENCY_BTN_Y + EMERGENCY_BTN_H;
+}
+
 // Determines radius of degree measurement ring for temperature display
 int degreeRingRadius() {
   int16_t x1, y1;
@@ -214,6 +225,7 @@ void drawMotorZeroCheckPage() {
   display.print("If NO: Motors retract slowly");
   display.setCursor(50, 680);
   display.print("until you confirm zero");
+  drawEmergencyOffButton();
   display.endBuffering();
 }
 
@@ -249,6 +261,7 @@ void drawRetractingToZeroPage() {
   drawActionButton(60, 520, 360, 140, 10, CONFIRM_COLOR, "AT ZERO", &FreeSansBold18pt7b);
 
   drawCancelButton();
+  drawEmergencyOffButton();
   display.endBuffering();
 }
 
@@ -286,6 +299,7 @@ void drawCalibrationInProgressPage() {
   display.print(arduino_pos2);
 
   drawCancelButton();
+  drawEmergencyOffButton();
   display.endBuffering();
 }
 
@@ -318,6 +332,7 @@ void drawShutdownConfirmPage() {
   // NO button (green, right)
   drawActionButton(270, 520, 160, 100, 10, CONFIRM_COLOR, "NO", &FreeSansBold18pt7b);
 
+  drawEmergencyOffButton();
   display.endBuffering();
 }
 
@@ -357,6 +372,7 @@ void drawShuttingDownPage() {
   display.print("Please wait - do not power off");
 
   drawCancelButton();
+  drawEmergencyOffButton();
   display.endBuffering();
 }
 
@@ -388,6 +404,7 @@ void drawShutdownCompletePage() {
   display.setFont(&FreeSans9pt7b);
   display.setCursor(80, 600);
   display.print("You may now disconnect power");
+  drawEmergencyOffButton();
   display.endBuffering();
 }
 
@@ -435,6 +452,7 @@ void drawWelcomePage() {
   
   drawActionButton(140, 630, 200, 100, 10, BUTTON_COLOR, "START", &FreeSansBold18pt7b);
   
+  drawEmergencyOffButton();
   display.endBuffering();
 }
 
@@ -485,6 +503,7 @@ void drawHomingPage() {
   display.print(" steps");
 
   drawCancelButton();
+  drawEmergencyOffButton();
   display.endBuffering();
 }
 
@@ -535,6 +554,7 @@ void drawLoadingSyringesPage() {
 
   drawActionButton(320, 700, 120, 70, 10, CLEAR_COLOR, "HOME", &FreeSans9pt7b);
   
+  drawEmergencyOffButton();
   display.endBuffering();
 }
 
@@ -590,6 +610,7 @@ void drawWaitingForSyringesPage() {
   drawActionButton(90, 600, 300, 80, 10, CONFIRM_COLOR, "SYRINGES", &FreeSansBold18pt7b, BUTTON_TEXT_COLOR, "LOADED");
   
   drawActionButton(170, 710, 140, 60, 10, CLEAR_COLOR, "HOME", &FreeSans9pt7b);
+  drawEmergencyOffButton();
   display.endBuffering();
 }
 
@@ -612,6 +633,7 @@ void drawHomePage() {
   // SHUTDOWN button (right, red)
   drawActionButton(260, 600, 180, 80, 10, CANCEL_COLOR, "SHUTDOWN", &FreeSansBold18pt7b, BUTTON_TEXT_COLOR);
   
+  drawEmergencyOffButton();
   display.endBuffering();
 }
 
@@ -745,6 +767,7 @@ void drawParameterPage(int* options, int numOptions, const char* title, const ch
   drawActionButton(180, 700, 120, 70, 10, CLEAR_COLOR, "HOME", &FreeSansBold12pt7b);
   drawActionButton(320, 700, 120, 70, 10, CONFIRM_COLOR, "CONFIRM", &FreeSansBold12pt7b);
 
+  drawEmergencyOffButton();
   display.endBuffering();
 }
 
@@ -779,6 +802,7 @@ void drawPrintConfirmPage() {
 
   drawActionButton(320, 720, 120, 50, 10, CLEAR_COLOR, "HOME", &FreeSans9pt7b, BUTTON_TEXT_COLOR);
 
+  drawEmergencyOffButton();
   display.endBuffering();
 }
 
@@ -808,14 +832,6 @@ void drawParameterSummary(int x, int y, const char* label, float value, const ch
         display.print(unit);
       }
     }
-  }
-}
-
-void drawHeatIndicator(){
-  if (heatControlEnabled) {
-    display.startBuffering();
-    drawActionButton(EMERGENCY_BTN_X, EMERGENCY_BTN_Y, EMERGENCY_BTN_W, EMERGENCY_BTN_H, 10, HEAT_ACTIVE_COLOR,"EMERGENCY", &FreeSans9pt7b, BUTTON_TEXT_COLOR, "OFF");
-    display.endBuffering();
   }
 }
 
@@ -923,7 +939,7 @@ void drawLoadingPage() {
 
   drawActionButton(140, 680, 200, 80, 10, CANCEL_COLOR, "HOME", &FreeSans9pt7b, BUTTON_TEXT_COLOR);
 
-  drawHeatIndicator();
+  drawEmergencyOffButton();
   display.endBuffering();
 }
 
@@ -1043,7 +1059,7 @@ void drawTempReadyPage() {
   
   drawActionButton(140, 700, 200, 60, 10, CANCEL_COLOR, "HOME", &FreeSans9pt7b, BUTTON_TEXT_COLOR);
 
-  drawHeatIndicator();
+  drawEmergencyOffButton();
   display.endBuffering();
 }
 
@@ -1119,7 +1135,7 @@ void drawExtrusionSetupPage() {
   drawActionButton(90, 600, 300, 80, 10, CONFIRM_COLOR, "START", &FreeSansBold18pt7b, BUTTON_TEXT_COLOR);
 
   drawActionButton(140, 700, 200, 60, 10, CANCEL_COLOR, "HOME", &FreeSans9pt7b, BUTTON_TEXT_COLOR);
-  drawHeatIndicator();
+  drawEmergencyOffButton();
   display.endBuffering();
 }
 
@@ -1166,6 +1182,7 @@ void drawPostExtrusionOptionsPage() {
   drawActionButton(320, 450, 120, 70, 10, CLEAR_COLOR, "FINISH", &FreeSansBold12pt7b, BUTTON_TEXT_COLOR);
 
   drawActionButton(140, 600, 200, 70, 10, CANCEL_COLOR, "HOME", &FreeSans9pt7b, BUTTON_TEXT_COLOR);
+  drawEmergencyOffButton();
   display.endBuffering();
 }
 
@@ -1195,6 +1212,7 @@ void drawRemoveSyringesPage() {
   drawCenteredText("Motors are stopped at the loading position.", 500, &FreeSans9pt7b, CONFIRM_COLOR, 40, 400);
 
   drawActionButton(90, 580, 300, 100, 10, CONFIRM_COLOR, "REMOVED", &FreeSansBold18pt7b);
+  drawEmergencyOffButton();
   display.endBuffering();
 }
 
@@ -1248,6 +1266,7 @@ void drawReadyToPrintPage() {
   drawActionButton(90, 500, 300, 120, 10, CONFIRM_COLOR, "PRINT", &FreeSansBold18pt7b, BUTTON_TEXT_COLOR);
 
   drawActionButton(140, 670, 200, 70, 10, CANCEL_COLOR, "HOME", &FreeSans9pt7b);
+  drawEmergencyOffButton();
   display.endBuffering();
 }
 
@@ -1339,7 +1358,7 @@ void drawPrintingPage() {
   display.print(" %");
   
   drawActionButton(140, 600, 200, 80, 10, CANCEL_COLOR, "STOP", &FreeSansBold12pt7b, BUTTON_TEXT_COLOR);
-  drawHeatIndicator();
+  drawEmergencyOffButton();
   display.endBuffering();
 }
 
@@ -1404,6 +1423,7 @@ void drawPrintDonePage() {
 
   // HOME button
   drawActionButton(260, 550, 180, 80, 10, CONFIRM_COLOR, "HOME", &FreeSansBold18pt7b, BUTTON_TEXT_COLOR);
+  drawEmergencyOffButton();
   display.endBuffering();
 }
 
@@ -1419,6 +1439,7 @@ void drawErrorPage(const char* message) {
   drawCenteredText(message, 300, &FreeSans9pt7b, TEXT_COLOR, 10, display.width() - 20);
 
   drawActionButton(165, 450, 150, 70, 10, BUTTON_COLOR, "HOME", &FreeSans9pt7b, BUTTON_TEXT_COLOR);
+  drawEmergencyOffButton();
   display.endBuffering();
 }
 
@@ -1473,6 +1494,7 @@ void drawValidationErrorPage(String error_msg, String suggestions) {
   
   // BACK button
   drawActionButton(140, 680, 200, 70, 10, BUTTON_COLOR, "BACK", &FreeSansBold12pt7b, BUTTON_TEXT_COLOR);
+  drawEmergencyOffButton();
   display.endBuffering();
 }
 
@@ -1823,7 +1845,6 @@ void handlePrintConfirmTouch(int x, int y) {
     
     if (!executeSetup(config, selectedVol1, selectedVol2, selectedConc)) {
       drawErrorPage("Setup failed");
-      drawHeatIndicator();
       currentPage = ERROR_PAGE;
       return;
     }
