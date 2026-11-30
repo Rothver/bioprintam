@@ -109,6 +109,7 @@
 #define CANCEL_COLOR 0xF800          // Red (cancel)
 #define CLEAR_COLOR 0xFD20           // Light color
 #define HEAT_ACTIVE_COLOR 0xFC60      // Amber (heat active)
+#define DISABLED_COLOR 0x8410        // Gray (unavailable)
 
 // EMERGENCY OFF button (top-right, shown on every page while heat is on).
 // Shared by drawHeatIndicator() and the touch check in loop() so the drawn
