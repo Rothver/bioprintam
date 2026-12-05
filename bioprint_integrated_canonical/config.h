@@ -114,16 +114,34 @@
 // EMERGENCY OFF button (top-right, shown on every page while heat is on).
 // Shared by drawHeatIndicator() and the touch check in loop() so the drawn
 // button and its touch area can't drift apart.
-#define EMERGENCY_BTN_X 355
+#define EMERGENCY_BTN_X 350
 #define EMERGENCY_BTN_Y 5
-#define EMERGENCY_BTN_W 115
+#define EMERGENCY_BTN_W 120
 #define EMERGENCY_BTN_H 50
+
+#define SYRINGE_LEGEND_Y 790
 
 // CANCEL button shown on every screen where the motors are moving
 #define CANCEL_BTN_X 140
 #define CANCEL_BTN_Y 690
 #define CANCEL_BTN_W 200
 #define CANCEL_BTN_H 70
+
+// HOME page bottom buttons
+#define HOME_BTN_Y 600
+#define HOME_BTN_H 80
+#define HOME_CONTINUE_BTN_X 20
+#define HOME_CONTINUE_BTN_W 205
+#define HOME_SHUTDOWN_BTN_X 235
+#define HOME_SHUTDOWN_BTN_W 225
+
+// Parameter page bottom buttons (BACK / HOME / CONFIRM)
+#define PARAM_BTN_Y 700
+#define PARAM_BTN_W 130
+#define PARAM_BTN_H 70
+#define PARAM_BACK_BTN_X 30
+#define PARAM_HOME_BTN_X 175
+#define PARAM_CONFIRM_BTN_X 320
 
 // ==================== TIMING CONSTANTS ====================
 // Motor zero retraction

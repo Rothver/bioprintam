@@ -200,8 +200,8 @@ ExtrusionValidation validateExtrusion(SystemConfig &config, float total_volume_m
   float dist2_mm = vol2_to_dispense * MM_PER_ML;
   
   // Calculate speeds without boost
-  float speed1_mms = dist1_mm / print_time_sec;
-  float speed2_mms = dist2_mm / print_time_sec;
+  float speed1_mms = extrusionSpeedMms(vol1_to_dispense, print_time_sec);
+  float speed2_mms = extrusionSpeedMms(vol2_to_dispense, print_time_sec);
   
   // Check each motor
   for (int motor = 1; motor <= 2; motor++) {
@@ -383,8 +383,8 @@ ExtrusionPlan prepareExtrude(SystemConfig &config, float total_volume_ml, float 
   float dist1_mm = extrusionPlan.vol1_to_dispense * MM_PER_ML;
   float dist2_mm = extrusionPlan.vol2_to_dispense * MM_PER_ML;
   
-  float speed1_mms = dist1_mm / print_time_sec;
-  float speed2_mms = dist2_mm / print_time_sec;
+  float speed1_mms = extrusionSpeedMms(extrusionPlan.vol1_to_dispense, print_time_sec);
+  float speed2_mms = extrusionSpeedMms(extrusionPlan.vol2_to_dispense, print_time_sec);
   
   Serial.print("Distance: M1=");
   Serial.print(dist1_mm, 2);

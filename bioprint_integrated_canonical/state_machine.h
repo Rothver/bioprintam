@@ -72,7 +72,6 @@ enum Page {
   VOLUME1,
   VOLUME2,
   CONCENTRATION,
-  SPEED,
   PRINT_CONFIRM,
   LOADING_PAGE,
   HOMING_PAGE,
@@ -156,8 +155,5 @@ const int NUM_CONC_OPTIONS = 5;
 
 const int VOL_OPTIONS[] = {1, 2, 3, 4, 5, 6, 7, 8, 9, 10};
 const int NUM_VOL_OPTIONS = 10;
-
-const int SPEED_OPTIONS[] = {1, 2, 3, 4, 5};
-const int NUM_SPEED_OPTIONS = 5;
 
 #endif // STATE_MACHINE_H
