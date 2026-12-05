@@ -178,6 +178,11 @@ void drawCancelButton() {
   drawActionButton(CANCEL_BTN_X, CANCEL_BTN_Y, CANCEL_BTN_W, CANCEL_BTN_H, 10, CANCEL_COLOR, "CANCEL", &FreeSansBold12pt7b);
 }
 
+bool isInsideRect(int x, int y, int rectX, int rectY, int rectW, int rectH) {
+  return x >= rectX && x <= rectX + rectW &&
+         y >= rectY && y <= rectY + rectH;
+}
+
 bool isCancelButtonTouch(int x, int y) {
   return x >= CANCEL_BTN_X && x <= CANCEL_BTN_X + CANCEL_BTN_W &&
          y >= CANCEL_BTN_Y && y <= CANCEL_BTN_Y + CANCEL_BTN_H;
@@ -219,6 +224,27 @@ void printDegreesC(uint16_t color) {
 
   display.setCursor(x + 2 * r + 2, y);
   display.print("C");
+}
+
+void formatConcentration(char* buffer, size_t bufferSize, float value) {
+  int leftPercent = (int)lroundf(value);
+  snprintf(buffer, bufferSize, "%d%%:%d%%", leftPercent, 100 - leftPercent);
+}
+
+void printParameterValue(float value, const char* unit, uint16_t color) {
+  if (unit[0] == '%') {
+    char text[16];
+    formatConcentration(text, sizeof(text), value);
+    display.print(text);
+  } else {
+    display.print(value, 1);
+    display.print(" ");
+    if (unit[0] == 'C') {
+      printDegreesC(color);
+    } else {
+      display.print(unit);
+    }
+  }
 }
 
 void drawMotorZeroCheckPage() {
@@ -470,7 +496,7 @@ void drawWelcomePage() {
   display.print(" ");
   printDegreesC(TEXT_COLOR);
   
-  display.setCursor(80, 560);
+  display.setCursor(80, 570);
   if (motorsHomed) {
     display.setTextColor(CONFIRM_COLOR);
     display.print("Motors: HOMED");
@@ -610,10 +636,10 @@ void drawHomePage() {
   drawHomeButton(40, 450, "Concentration", selectedConc, "%");
   
   // CONTINUE button (left)
-  drawActionButton(40, 600, 180, 80, 10, CONFIRM_COLOR, "CONTINUE", &FreeSansBold18pt7b, BUTTON_TEXT_COLOR);
+  drawActionButton(HOME_CONTINUE_BTN_X, HOME_BTN_Y, HOME_CONTINUE_BTN_W, HOME_BTN_H, 10, CONFIRM_COLOR, "CONTINUE", &FreeSansBold18pt7b, BUTTON_TEXT_COLOR);
   
   // SHUTDOWN button (right, red)
-  drawActionButton(260, 600, 180, 80, 10, CANCEL_COLOR, "SHUTDOWN", &FreeSansBold18pt7b, BUTTON_TEXT_COLOR);
+  drawActionButton(HOME_SHUTDOWN_BTN_X, HOME_BTN_Y, HOME_SHUTDOWN_BTN_W, HOME_BTN_H, 10, CANCEL_COLOR, "SHUTDOWN", &FreeSansBold18pt7b, BUTTON_TEXT_COLOR);
   
   drawEmergencyOffButton();
   display.endBuffering();
@@ -639,22 +665,7 @@ void drawHomeButton(int x, int y, const char* label, float value, const char* un
     display.print("Not Set");
   } else {
     display.print("Selected: ");
-    
-    if (unit[0] == '%') {
-      float inverse = 100 - value;
-      display.print(value, 1);
-      display.print(":");
-      display.print(inverse, 1);
-      display.print("%");
-    } else {
-      display.print(value, 1);
-      display.print(" ");
-      if (unit[0] == 'C') {
-        printDegreesC(BUTTON_TEXT_COLOR);
-      } else {
-        display.print(unit);
-      }
-    }
+    printParameterValue(value, unit, BUTTON_TEXT_COLOR);
   }
 }
 
@@ -688,8 +699,9 @@ void drawParameterPage(int* options, int numOptions, const char* title, const ch
     String valueStr = "";
 
     if (unit[0] == '%') {
-      float inverse = 100 - tempSelection;
-      valueStr = String(tempSelection, 0) + ":" + String(inverse, 0) + "%";
+      char text[16];
+      formatConcentration(text, sizeof(text), tempSelection);
+      valueStr = text;
     } else if (unit[0] == 'C') {
       valueStr = String(tempSelection, 1) + " C";  // measured here; ring drawn separately below
     } else {
@@ -751,9 +763,9 @@ void drawParameterPage(int* options, int numOptions, const char* title, const ch
     display.print(valueStr);
   }
   
-  drawActionButton(40, 700, 120, 70, 10, CANCEL_COLOR, "BACK", &FreeSansBold12pt7b);
-  drawActionButton(180, 700, 120, 70, 10, CLEAR_COLOR, "HOME", &FreeSansBold12pt7b);
-  drawActionButton(320, 700, 120, 70, 10, CONFIRM_COLOR, "CONFIRM", &FreeSansBold12pt7b);
+  drawActionButton(PARAM_BACK_BTN_X, PARAM_BTN_Y, PARAM_BTN_W, PARAM_BTN_H, 10, CANCEL_COLOR, "BACK", &FreeSansBold12pt7b);
+  drawActionButton(PARAM_HOME_BTN_X, PARAM_BTN_Y, PARAM_BTN_W, PARAM_BTN_H, 10, CLEAR_COLOR, "HOME", &FreeSansBold12pt7b);
+  drawActionButton(PARAM_CONFIRM_BTN_X, PARAM_BTN_Y, PARAM_BTN_W, PARAM_BTN_H, 10, CONFIRM_COLOR, "CONFIRM", &FreeSansBold12pt7b);
 
   drawEmergencyOffButton();
   display.endBuffering();
@@ -807,21 +819,7 @@ void drawParameterSummary(int x, int y, const char* label, float value, const ch
   } else if (value < 0) {
     display.print("Not Set");
   } else {
-    if (unit[0] == '%') {
-      float inverse = 100 - value;
-      display.print(value, 1);
-      display.print(":");
-      display.print(inverse, 1);
-      display.print("%");
-    } else {
-      display.print(value, 1);
-      display.print(" ");
-      if (unit[0] == 'C') {
-        printDegreesC(TEXT_COLOR);
-      } else {
-        display.print(unit);
-      }
-    }
+    printParameterValue(value, unit, TEXT_COLOR);
   }
 }
 
@@ -897,11 +895,11 @@ void updateLoadingValues() {
   display.setFont(&FreeSans9pt7b);
   display.setCursor(50, 400);
   display.print("Heat Mat PID: ");
-  display.print((Output_HeatMat / 255.0) * 100.0, 1);
+  display.print((Output_HeatMat / 255.0) * 100.0, 0);
   display.print("%");
   display.setCursor(50, 430);
   display.print("Syringe PID: ");
-  display.print((Output_Syringe / 255.0) * 100.0, 1);
+  display.print((Output_Syringe / 255.0) * 100.0, 0);
   display.print("%");
   
   display.setCursor(50, 470);
@@ -1138,9 +1136,9 @@ void drawExtrusionSetupPage() {
   float reqVol2 = extrusionVolume * config.ratio2;
   
   display.setCursor(50, 540);
-  display.print("Required: M1=");
+  display.print("Required: Left=");
   display.print(reqVol1, 2);
-  display.print(" M2=");
+  display.print(" Right=");
   display.print(reqVol2, 2);
   
   // Buttons
@@ -1213,11 +1211,11 @@ void drawRemoveSyringesPage() {
   display.setCursor(50, 380);
   display.print("Remaining:");
   display.setCursor(50, 410);
-  display.print("Left (M1): ");
+  display.print("Left: ");
   display.print(config.remaining1, 2);
   display.print(" mL");
   display.setCursor(50, 440);
-  display.print("Right (M2): ");
+  display.print("Right: ");
   display.print(config.remaining2, 2);
   display.print(" mL");
 
@@ -1367,7 +1365,7 @@ void drawPrintingPage() {
   display.setCursor(50, 530);
   display.print("Cycle Progress: ");
   display.print(progress, 0);
-  display.print(" %");
+  display.print("%");
   
   drawActionButton(140, 600, 200, 80, 10, CANCEL_COLOR, "STOP", &FreeSansBold12pt7b, BUTTON_TEXT_COLOR);
   drawEmergencyOffButton();
@@ -1705,7 +1703,7 @@ void handleHomeTouch(int x, int y) {
   }
   
   // CONTINUE button
-  if (x >= 40 && x <= 220 && y >= 600 && y <= 680) {
+  if (isInsideRect(x, y, HOME_CONTINUE_BTN_X, HOME_BTN_Y, HOME_CONTINUE_BTN_W, HOME_BTN_H)) {
     if (selectedTemp < 0 || selectedConc < 0 ||
         (syringeInUse(1) && selectedVol1 < 0) || (syringeInUse(2) && selectedVol2 < 0)) {
       currentPage = ERROR_PAGE;
@@ -1717,7 +1715,7 @@ void handleHomeTouch(int x, int y) {
   }
   
   // SHUTDOWN button
-  if (x >= 260 && x <= 440 && y >= 600 && y <= 680) {
+  if (isInsideRect(x, y, HOME_SHUTDOWN_BTN_X, HOME_BTN_Y, HOME_SHUTDOWN_BTN_W, HOME_BTN_H)) {
     currentPage = SHUTDOWN_CONFIRM;
     drawShutdownConfirmPage();
   }
@@ -1794,19 +1792,19 @@ void handleParameterTouch(int x, int y, int* options, int numOptions, float* tar
     return;
   }
   
-  if (x >= 40 && x <= 160 && y >= 700 && y <= 770) {
+  if (isInsideRect(x, y, PARAM_BACK_BTN_X, PARAM_BTN_Y, PARAM_BTN_W, PARAM_BTN_H)) {
     currentPage = HOME;
     drawHomePage();
     return;
   }
   
-  if (x >= 180 && x <= 300 && y >= 700 && y <= 770) {
+  if (isInsideRect(x, y, PARAM_HOME_BTN_X, PARAM_BTN_Y, PARAM_BTN_W, PARAM_BTN_H)) {
     currentPage = WELCOME;
     drawWelcomePage();
     return;
   }
   
-  if (x >= 320 && x <= 440 && y >= 700 && y <= 770) {
+  if (isInsideRect(x, y, PARAM_CONFIRM_BTN_X, PARAM_BTN_Y, PARAM_BTN_W, PARAM_BTN_H)) {
     if (currentPage == TEMPERATURE_PAGE && tempSelection > 0) {
       selectedTemp = tempSelection;
       Setpoint_Syringe = selectedTemp;
