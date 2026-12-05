@@ -90,7 +90,6 @@ float selectedTemp = -1;
 float selectedVol1 = -1;
 float selectedVol2 = -1;
 float selectedConc = -1;
-float selectedSpeed = -1;
 float tempSelection = -1;
 
 // Extrusion setup variables
@@ -177,10 +176,6 @@ void getCurrentPageInfo(const char** title, const char** unit) {
       *title = "Concentration";
       *unit  = "%";
       break;
-    case SPEED:
-      *title = "Speed";
-      *unit  = "mm/s";
-      break;
     default:
       *title = "Parameter";
       *unit  = "";
@@ -228,7 +223,16 @@ void setup() {
   Serial.println("System ready!");
   Serial.print("LOAD_POSITION = ");
   Serial.println(LOAD_POSITION);
-  Serial.println("Position reference: 15000 = load, 11600 = 10mL, 1600 = 0mL");
+  int maxVolume = VOL_OPTIONS[NUM_VOL_OPTIONS - 1];
+  Serial.print("Position reference: ");
+  Serial.print(LOAD_POSITION);
+  Serial.print(" = load, ");
+  Serial.print(volumeToPosition(maxVolume));
+  Serial.print(" = ");
+  Serial.print(maxVolume);
+  Serial.print("mL, ");
+  Serial.print(volumeToPosition(0));
+  Serial.println(" = 0mL");
   Serial.println("Waiting for user to confirm motor zero position...");
   
   currentPage = MOTOR_ZERO_CHECK;
@@ -448,9 +452,6 @@ void loop() {
         break;
       case CONCENTRATION:
         handleParameterTouch(touchX, touchY, (int*)CONC_OPTIONS, NUM_CONC_OPTIONS, &selectedConc);
-        break;
-      case SPEED:
-        handleParameterTouch(touchX, touchY, (int*)SPEED_OPTIONS, NUM_SPEED_OPTIONS, &selectedSpeed);
         break;
       case PRINT_CONFIRM:
         handlePrintConfirmTouch(touchX, touchY);
