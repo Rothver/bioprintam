@@ -119,6 +119,8 @@
 #define EMERGENCY_BTN_W 120
 #define EMERGENCY_BTN_H 50
 
+#define SYRINGE_LEGEND_Y 790
+
 // CANCEL button shown on every screen where the motors are moving
 #define CANCEL_BTN_X 140
 #define CANCEL_BTN_Y 690

@@ -77,6 +77,10 @@ inline long volumeToPosition(float ml) {
   return ZERO_ML_POSITION + mlToSteps(ml);
 }
 
+inline float extrusionSpeedMms(float ml, float seconds) {
+  return ml * MM_PER_ML / seconds;
+}
+
 /*
  * Convert mm/s to steps/second for TIC control
  * Formula: steps/s = (mm/s) / MM_PER_STEP
