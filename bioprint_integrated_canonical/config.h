@@ -106,7 +106,7 @@
 #define TEXT_COLOR 0x0010            // Dark blue text
 #define BUTTON_TEXT_COLOR 0xFFFF     // White text on buttons
 #define CONFIRM_COLOR 0xA9CF         // Plum (confirm)
-#define CANCEL_COLOR 0xF800          // Red (cancel)
+#define CANCEL_COLOR 0xC885          // Red (cancel)
 #define CLEAR_COLOR 0xFD20           // Light color
 #define HEAT_ACTIVE_COLOR 0xFC60      // Amber (heat active)
 #define DISABLED_COLOR 0x8410        // Gray (unavailable)
