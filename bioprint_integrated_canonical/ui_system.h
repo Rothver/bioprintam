@@ -190,8 +190,9 @@ bool isCancelButtonTouch(int x, int y) {
 
 void drawEmergencyOffButton() {
   uint16_t color = heatControlEnabled ? HEAT_ACTIVE_COLOR : CANCEL_COLOR;
+  uint16_t textColor = heatControlEnabled ? TEXT_COLOR : BUTTON_TEXT_COLOR;
   drawActionButton(EMERGENCY_BTN_X, EMERGENCY_BTN_Y, EMERGENCY_BTN_W, EMERGENCY_BTN_H, 10, color,
-                   "EMERGENCY", &FreeSans9pt7b, BUTTON_TEXT_COLOR, "OFF");
+                   "EMERGENCY", &FreeSans9pt7b, textColor, "OFF");
 }
 
 void drawSyringeLegend() {
@@ -592,7 +593,7 @@ void drawLoadingSyringesPage() {
 
   drawActionButton(40, 700, 120, 70, 10, CANCEL_COLOR, "BACK", &FreeSans9pt7b);
 
-  drawActionButton(320, 700, 120, 70, 10, CLEAR_COLOR, "HOME", &FreeSans9pt7b);
+  drawActionButton(320, 700, 120, 70, 10, CLEAR_COLOR, "HOME", &FreeSans9pt7b, TEXT_COLOR);
   
   drawEmergencyOffButton();
   display.endBuffering();
@@ -630,7 +631,7 @@ void drawWaitingForSyringesPage() {
   
   drawActionButton(90, 600, 300, 80, 10, CONFIRM_COLOR, "SYRINGES", &FreeSansBold18pt7b, BUTTON_TEXT_COLOR, "LOADED");
   
-  drawActionButton(170, 710, 140, 60, 10, CLEAR_COLOR, "HOME", &FreeSans9pt7b);
+  drawActionButton(170, 710, 140, 60, 10, CLEAR_COLOR, "HOME", &FreeSans9pt7b, TEXT_COLOR);
   drawEmergencyOffButton();
   display.endBuffering();
 }
@@ -762,6 +763,12 @@ void drawParameterPage(int* options, int numOptions, const char* title, const ch
     uint16_t bgColor = isSelected ? BUTTON_SELECTED_COLOR : BUTTON_COLOR;
     
     display.fillRoundRect(bx, by, buttonWidth, buttonHeight, 10, bgColor);
+    if (isSelected) {
+      for (int ring = 0; ring < 3; ring++) {
+        int inset = 3 + ring;
+        display.drawRoundRect(bx + inset, by + inset, buttonWidth - 2 * inset, buttonHeight - 2 * inset, 10 - inset, BUTTON_TEXT_COLOR);
+      }
+    }
     display.setFont(&FreeSansBold18pt7b);
     display.setTextColor(BUTTON_TEXT_COLOR);
     
@@ -778,7 +785,7 @@ void drawParameterPage(int* options, int numOptions, const char* title, const ch
   }
   
   drawActionButton(PARAM_BACK_BTN_X, PARAM_BTN_Y, PARAM_BTN_W, PARAM_BTN_H, 10, CANCEL_COLOR, "BACK", &FreeSansBold12pt7b);
-  drawActionButton(PARAM_HOME_BTN_X, PARAM_BTN_Y, PARAM_BTN_W, PARAM_BTN_H, 10, CLEAR_COLOR, "HOME", &FreeSansBold12pt7b);
+  drawActionButton(PARAM_HOME_BTN_X, PARAM_BTN_Y, PARAM_BTN_W, PARAM_BTN_H, 10, CLEAR_COLOR, "HOME", &FreeSansBold12pt7b, TEXT_COLOR);
   drawActionButton(PARAM_CONFIRM_BTN_X, PARAM_BTN_Y, PARAM_BTN_W, PARAM_BTN_H, 10, CONFIRM_COLOR, "CONFIRM", &FreeSansBold12pt7b);
 
   if (currentPage == VOLUME1 || currentPage == VOLUME2) {
@@ -814,7 +821,7 @@ void drawPrintConfirmPage() {
 
   drawActionButton(40, 720, 120, 50, 10, CANCEL_COLOR, "BACK", &FreeSans9pt7b, BUTTON_TEXT_COLOR);
 
-  drawActionButton(320, 720, 120, 50, 10, CLEAR_COLOR, "HOME", &FreeSans9pt7b, BUTTON_TEXT_COLOR);
+  drawActionButton(320, 720, 120, 50, 10, CLEAR_COLOR, "HOME", &FreeSans9pt7b, TEXT_COLOR);
 
   drawSyringeLegend();
   drawEmergencyOffButton();
@@ -1212,7 +1219,7 @@ void drawPostExtrusionOptionsPage() {
 
   drawActionButton(180, 450, 120, 70, 10, BUTTON_COLOR, "ADJUST", &FreeSansBold12pt7b, BUTTON_TEXT_COLOR);
 
-  drawActionButton(320, 450, 120, 70, 10, CLEAR_COLOR, "FINISH", &FreeSansBold12pt7b, BUTTON_TEXT_COLOR);
+  drawActionButton(320, 450, 120, 70, 10, CLEAR_COLOR, "FINISH", &FreeSansBold12pt7b, TEXT_COLOR);
 
   drawActionButton(140, 600, 200, 70, 10, CANCEL_COLOR, "HOME", &FreeSans9pt7b, BUTTON_TEXT_COLOR);
   drawSyringeLegend();
@@ -1455,7 +1462,7 @@ void drawPrintDonePage() {
   printDegreesC(TEXT_COLOR);
   
   // FINISH button (return to start)
-  drawActionButton(40, 550, 180, 80, 10, CLEAR_COLOR, "FINISH", &FreeSansBold18pt7b, BUTTON_TEXT_COLOR);
+  drawActionButton(40, 550, 180, 80, 10, CLEAR_COLOR, "FINISH", &FreeSansBold18pt7b, TEXT_COLOR);
 
   // HOME button
   drawActionButton(260, 550, 180, 80, 10, CONFIRM_COLOR, "HOME", &FreeSansBold18pt7b, BUTTON_TEXT_COLOR);
