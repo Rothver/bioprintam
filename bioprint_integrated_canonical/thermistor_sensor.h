@@ -35,7 +35,6 @@ enum SensorType {
 };
 
 // ==================== CALIBRATION LOOKUP TABLE ====================
-// Internal structure to hold calibration data per sensor type
 struct ThermistorCalibration {
   float seriesResistor;
   float nominalResistance;
@@ -43,7 +42,6 @@ struct ThermistorCalibration {
   float betaCoefficient;
 };
 
-// Returns calibration constants based on sensor type
 inline ThermistorCalibration getCalibration(int sensorType) {
   ThermistorCalibration cal;
   
@@ -85,7 +83,6 @@ inline float readThermistor(int pinNumber, int sensorType) {
     return -999.0f;
   }
   
-  // Get calibration data for this sensor type
   ThermistorCalibration cal = getCalibration(sensorType);
   
   // Convert ADC value to resistance using voltage divider equation

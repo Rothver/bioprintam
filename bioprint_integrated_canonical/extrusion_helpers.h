@@ -19,7 +19,7 @@
 #include "config.h"
 #include "state_machine.h"
 
-// Forward declarations
+// Defined in the main sketch
 extern long arduino_pos1;
 extern long arduino_pos2;
 extern ExtrusionPlan extrusionPlan;
@@ -42,7 +42,6 @@ extern ExtrusionPlan extrusionPlan;
  *   concentration: User selection 0-100%
  */
 void executeSetup(SystemConfig &config, float syringe_vol1, float syringe_vol2, int concentration) {
-  // Normalize concentration to ratio
   float conc_frac = concentration / 100.0f;
   
   config.ratio1 = conc_frac;
@@ -183,19 +182,15 @@ ExtrusionValidation validateExtrusion(SystemConfig &config, float total_volume_m
   result.error_message = "";
   result.suggestion = "";
   
-  // Calculate volumes for each motor based on ratio
   float vol1_to_dispense = total_volume_ml * config.ratio1;
   float vol2_to_dispense = total_volume_ml * config.ratio2;
   
-  // Calculate distances in mm
   float dist1_mm = vol1_to_dispense * MM_PER_ML;
   float dist2_mm = vol2_to_dispense * MM_PER_ML;
   
-  // Calculate speeds without boost
   float speed1_mms = extrusionSpeedMms(vol1_to_dispense, print_time_sec);
   float speed2_mms = extrusionSpeedMms(vol2_to_dispense, print_time_sec);
   
-  // Check each motor
   for (int motor = 1; motor <= 2; motor++) {
     float dist_mm = (motor == 1) ? dist1_mm : dist2_mm;
     float speed_mms = (motor == 1) ? speed1_mms : speed2_mms;
@@ -235,7 +230,6 @@ ExtrusionValidation validateExtrusion(SystemConfig &config, float total_volume_m
       return result;
     }
     
-    // Check if motor will need boost
     bool needs_boost = motorNeedsBoost(vol_ml, speed_mms, print_time_sec);
     
     if (needs_boost) {
@@ -247,11 +241,10 @@ ExtrusionValidation validateExtrusion(SystemConfig &config, float total_volume_m
         result.error_message += "\nNeeds: " + String(MIN_DISTANCE_FOR_BOOST, 1) + "mm";
         result.error_message += "\nHas: " + String(dist_mm, 1) + "mm";
         
-        // Calculate suggestions
         float min_vol_needed = MIN_DISTANCE_FOR_BOOST / MM_PER_ML;
         float min_total_vol = min_vol_needed / ratio;
         
-        // Time to avoid needing boost (speed >= 1.0 mm/s)
+        // Time to avoid needing boost (speed >= SLOW_SPEED_THRESHOLD)
         float max_time_no_boost = dist_mm / SLOW_SPEED_THRESHOLD;
         
         result.suggestion = "Increase volume to >" + String(min_total_vol, 1) + "mL";
@@ -303,7 +296,6 @@ ExtrusionValidation validateExtrusion(SystemConfig &config, float total_volume_m
     }
   }
   
-  // All checks passed
   return result;
 }
 
@@ -345,7 +337,6 @@ ExtrusionPlan prepareExtrude(SystemConfig &config, float total_volume_ml, float 
   Serial.print(print_time_sec, 1);
   Serial.println(" seconds");
   
-  // Calculate volumes based on ratio
   // CRITICAL: Requested volume = TOTAL OUTPUT, distributed by ratio
   extrusionPlan.vol1_to_dispense = total_volume_ml * config.ratio1;
   extrusionPlan.vol2_to_dispense = total_volume_ml * config.ratio2;
@@ -360,7 +351,6 @@ ExtrusionPlan prepareExtrude(SystemConfig &config, float total_volume_ml, float 
   Serial.print(extrusionPlan.vol2_to_dispense, 3);
   Serial.println("mL)");
   
-  // Calculate speeds to finish at same time
   float dist1_mm = extrusionPlan.vol1_to_dispense * MM_PER_ML;
   float dist2_mm = extrusionPlan.vol2_to_dispense * MM_PER_ML;
   

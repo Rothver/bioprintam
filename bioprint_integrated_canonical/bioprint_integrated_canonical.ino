@@ -52,7 +52,6 @@ SystemState current_state = UNINITIALIZED;
 Page currentPage = WELCOME;
 ExtrusionPlan extrusionPlan;
 
-// System state tracking
 bool systemReady = false;
 unsigned long tempStableTime = 0;
 enum {PHASE_NONE, PHASE_ONE, PHASE_TWO} extrusionPhase = PHASE_NONE;  
@@ -71,11 +70,9 @@ float selectedVol2 = -1;
 float selectedConc = -1;
 float tempSelection = -1;
 
-// Extrusion setup variables
 float extrusionVolume = 1.0;  // Total volume to extrude per cycle
 float printTime = 5.0;        // Time in seconds to complete extrusion (2-15)
 
-// Cycle tracking for progress
 float cycleStartDispensed1 = 0.0;  // Dispensed amount at start of current cycle
 float cycleStartDispensed2 = 0.0;
 float cycleTargetVol1 = 0.0;       // Target volume for this cycle

@@ -167,7 +167,7 @@ inline void initializeMotors() {
   Wire.begin();
   delay(100);
   
-  // Configure Motor 1 (address 14)
+  // Configure Motor 1
   tic1.setAddress(MOTOR1_ADDRESS);
   delay(10);
   tic1.clearDriverError();
@@ -178,7 +178,7 @@ inline void initializeMotors() {
   tic1.setMaxAccel(MAX_ACCEL * 100L);
   tic1.setMaxDecel(MAX_ACCEL * 100L);
   
-  // Configure Motor 2 (address 15)
+  // Configure Motor 2
   tic2.setAddress(MOTOR2_ADDRESS);
   delay(10);
   tic2.clearDriverError();
@@ -189,7 +189,6 @@ inline void initializeMotors() {
   tic2.setMaxAccel(MAX_ACCEL * 100L);
   tic2.setMaxDecel(MAX_ACCEL * 100L);
   
-  // Read and store initial positions
   long init_pos1 = tic1.getCurrentPosition();
   long init_pos2 = tic2.getCurrentPosition();
   
@@ -348,7 +347,6 @@ inline void emergencyHalt() {
   tic1.haltAndHold();
   tic2.haltAndHold();
   
-  // Update position tracking to current hardware state
   arduino_pos1 = tic1.getCurrentPosition();
   arduino_pos2 = tic2.getCurrentPosition();
 }

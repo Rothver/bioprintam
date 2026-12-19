@@ -111,7 +111,6 @@ struct SystemConfig {
   float remaining2 = 10.0f;
   
   // Prime position memory (step count)
-  // Saved after priming for reference
   long prime_pos1 = 0;
   long prime_pos2 = 0;
 };

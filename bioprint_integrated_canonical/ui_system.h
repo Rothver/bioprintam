@@ -1107,7 +1107,6 @@ void drawExtrusionSetupPage() {
   
   display.setFont(&FreeSans9pt7b);
   
-  // Volume to extrude section
   display.setCursor(50, 180);
   display.print("Volume to Extrude:");
   
@@ -1122,7 +1121,6 @@ void drawExtrusionSetupPage() {
 
   drawActionButton(350, 200, 80, 70, 10, CONFIRM_COLOR, "+", &FreeSansBold18pt7b, BUTTON_TEXT_COLOR);
   
-  // Print Time section
   display.setFont(&FreeSans9pt7b);
   display.setTextColor(TEXT_COLOR);
   display.setCursor(50, 310);
@@ -1139,7 +1137,6 @@ void drawExtrusionSetupPage() {
 
   drawActionButton(350, 330, 80, 70, 10, CONFIRM_COLOR, "+", &FreeSansBold18pt7b, BUTTON_TEXT_COLOR);
   
-  // Info section
   display.setFont(&FreeSans9pt7b);
   display.setTextColor(TEXT_COLOR);
   display.setCursor(50, 440);
@@ -1153,7 +1150,6 @@ void drawExtrusionSetupPage() {
   display.print(config.remaining2, 2);
   display.print(" mL");
   
-  // Calculate required volumes
   float reqVol1 = extrusionVolume * config.ratio1;
   float reqVol2 = extrusionVolume * config.ratio2;
   
@@ -1500,7 +1496,6 @@ void drawValidationErrorPage(String error_msg, String suggestions) {
   display.setFont(&FreeSans9pt7b);
   display.setTextColor(TEXT_COLOR);
   
-  // Parse and display error message (split by newlines)
   int yPos = 220;
   int lineStart = 0;
   for (int i = 0; i <= error_msg.length(); i++) {
@@ -1513,7 +1508,6 @@ void drawValidationErrorPage(String error_msg, String suggestions) {
     }
   }
   
-  // Suggestions section
   yPos += 20;
   display.setTextColor(CONFIRM_COLOR);
   display.setFont(&FreeSansBold12pt7b);
@@ -1524,7 +1518,6 @@ void drawValidationErrorPage(String error_msg, String suggestions) {
   display.setFont(&FreeSans9pt7b);
   display.setTextColor(TEXT_COLOR);
   
-  // Parse suggestions
   lineStart = 0;
   for (int i = 0; i <= suggestions.length(); i++) {
     if (i == suggestions.length() || suggestions.charAt(i) == '\n') {
@@ -1637,7 +1630,6 @@ void handleMotorZeroCheckTouch(int x, int y) {
     Serial.println("User confirmed motors at zero");
     currentPage = CALIBRATION_IN_PROGRESS;
     drawCalibrationInProgressPage();
-    delay(500);  // Show calibration page briefly
     
     pendingMove.arm(0, 0, 1.0,
                     drawCalibrationInProgressPage, onCalibrationArrived, goToMotorZeroCheckPage,
@@ -1686,12 +1678,10 @@ void handleShutdownConfirmTouch(int x, int y) {
   if (x >= 50 && x <= 210 && y >= 520 && y <= 620) {
     Serial.println("=== SHUTDOWN INITIATED ===");
     
-    // Turn off heaters immediately
     heatControlEnabled = false;
     analogWrite(MOSFET_PIN, 0);
     Serial.println("Heaters OFF");
     
-    // Go to shutting down page
     currentPage = SHUTTING_DOWN;
 
     pendingMove.arm(0, 0, SHUTDOWN_SPEED_MMS,
@@ -1878,19 +1868,9 @@ void handlePrintConfirmTouch(int x, int y) {
     heatControlEnabled = true;
     systemReady = false;
     
-    currentPage = LOADING_PAGE;
-    drawLoadingPage();
-    delay(500);
-    
     setState(LOAD);
-    
     executeSetup(config, effectiveVolume(1), effectiveVolume(2), selectedConc);
-    drawLoadingPage();
-    delay(500);
-
     executePrime(config);
-    drawLoadingPage();
-    delay(500);
     
     currentPage = TEMP_READY;
     tempStableTime = 0;
@@ -1984,7 +1964,6 @@ void handleExtrusionSetupTouch(int x, int y) {
 void handlePostExtrusionOptionsTouch(int x, int y) {
   // SAME EXTRUSION button
   if (x >= 40 && x <= 160 && y >= 450 && y <= 520) {
-    // Go back to READY_TO_PRINT with same settings
     currentPage = READY_TO_PRINT;
     drawReadyToPrintPage();
     return;
@@ -1992,7 +1971,6 @@ void handlePostExtrusionOptionsTouch(int x, int y) {
   
   // ADJUST PARAMETERS button
   if (x >= 180 && x <= 300 && y >= 450 && y <= 520) {
-    // Go to EXTRUSION_SETUP to change volume/time
     currentPage = EXTRUSION_SETUP;
     drawExtrusionSetupPage();
     return;
@@ -2005,7 +1983,6 @@ void handlePostExtrusionOptionsTouch(int x, int y) {
                       drawCalibrationInProgressPage, onReturnToLoading, goToPostExtrusionOptionsPage,
                       "Failed to return to load position");
       
-      // Turn off heat
       heatControlEnabled = false;
       analogWrite(MOSFET_PIN, 0);
     return;
@@ -2051,7 +2028,6 @@ void handleReadyToPrintTouch(int x, int y) {
     }
 #endif
 
-    // Initialize cycle tracking
     cycleStartDispensed1 = config.dispensed1;
     cycleStartDispensed2 = config.dispensed2;
     cycleTargetVol1 = extrusionVolume * config.ratio1;
@@ -2074,15 +2050,7 @@ void handlePrintingTouch(int x, int y) {
   if (x >= 140 && x <= 340 && y >= 600 && y <= 680) {
     isPrinting = false;
     
-    tic1.haltAndHold();
-    tic2.haltAndHold();
-    delay(100);
-    
-    long stopped_pos1 = tic1.getCurrentPosition();
-    long stopped_pos2 = tic2.getCurrentPosition();
-    
-    arduino_pos1 = stopped_pos1;
-    arduino_pos2 = stopped_pos2;
+    emergencyHalt();
     
     float actualDispensed1 = (config.prime_pos1 - arduino_pos1) / STEPS_PER_ML;
     float actualDispensed2 = (config.prime_pos2 - arduino_pos2) / STEPS_PER_ML;
@@ -2111,12 +2079,10 @@ void handlePrintDoneTouch(int x, int y) {
   // FINISH button (left)
   if (x >= 40 && x <= 220 && y >= 550 && y <= 630) {
     Serial.println("FINISH pressed from PRINT_DONE - returning to start");
-    // Move motors to LOAD_POSITION
       pendingMove.arm(LOAD_POSITION, LOAD_POSITION, 3.0,
                       drawCalibrationInProgressPage, onReturnToLoading, goToPrintDonePage,
                       "Failed to return to load position");
       
-      // Turn off heat
       heatControlEnabled = false;
       analogWrite(MOSFET_PIN, 0);
     return;
@@ -2177,7 +2143,6 @@ void handleLoadingSyringesTouch(int x, int y) {
 void handleWaitingForSyringesTouch(int x, int y) {
   if (x >= 90 && x <= 390 && y >= 600 && y <= 680) {
 
-    // Move motors to the target volume positions
     long target1 = arduino_pos1;
     long target2 = arduino_pos2;
     if (syringeInUse(1)) {

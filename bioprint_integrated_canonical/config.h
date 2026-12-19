@@ -3,9 +3,6 @@
  * ================================
  * Central configuration for the main firmware: motor, thermistor, heat control and UI constants.
  * Single source of truth for calibration values
- * 
- * This file is the single source of truth for all calibration values,
- * avoiding duplication across integrated firmware variants and utility sketches.
  */
 
 #ifndef CONFIG_H
@@ -22,17 +19,14 @@
 #define MM_PER_STEP 0.006f
 #define MM_PER_ML 6.05f
 
-// Motor positions
 #define LOAD_POSITION 15000L  // Loading position at top (fully retracted)
 #define ZERO_ML_POSITION 1600L  // Plunger position where a syringe holds 0 mL (testing apparatus offset)
 #define RETRACTION_CRAWL_TARGET -20000L  // steps - far past any real position, so the manual
                                           // zero retraction keeps crawling until the user
                                           // presses the AT ZERO button instead of arriving early
 
-// Speed control
 #define MAX_ACCEL 5000  // steps/s²
 
-// Position tracking tolerance
 #define POSITION_TOLERANCE 10
 
 // ==================== THERMISTOR CONFIGURATION ====================
@@ -60,7 +54,6 @@
 #define TEMPERATURE_NOMINAL_SYSTEM 25.0f
 #define BETA_COEFFICIENT_SYSTEM 3950.0f
 
-// Temperature reading update interval
 #define TEMP_UPDATE_INTERVAL 1000  // milliseconds
 
 // ==================== HEAT CONTROL CONFIGURATION ====================
@@ -75,7 +68,6 @@
 #define SETPOINT_SYRINGE 35.0f
 #define KP_SYRINGE 150.0f
 
-// Temperature stabilization criteria
 #define TEMP_STABLE_DURATION 3000  // milliseconds - time temp must be stable
 #define TEMP_TOLERANCE 2.0f        // °C - acceptable deviation from setpoint
 
@@ -139,7 +131,6 @@
 #define PARAM_CONFIRM_BTN_X 320
 
 // ==================== TIMING CONSTANTS ====================
-// Motor zero retraction
 #define RETRACTION_SPEED_MMS 0.5f  // crawl speed while the user watches for physical zero
 
 // Move timeout = expected travel time * factor + margin (covers accel/decel ramps)
