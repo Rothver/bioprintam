@@ -1,7 +1,6 @@
 /*
  * BioPrintAM Motor Controller Library
  * ===================================
- * Unified motor control and TIC stepper driver management for all BioPrintAM firmware variants.
  * 
  * Features:
  * - TIC I2C driver initialization and configuration

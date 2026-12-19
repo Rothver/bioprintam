@@ -40,10 +40,8 @@ extern ExtrusionPlan extrusionPlan;
  *   config: SystemConfig struct to populate
  *   syringe_vol1, syringe_vol2: Loaded syringe volumes (mL)
  *   concentration: User selection 0-100%
- * 
- * Returns: true if successful
  */
-bool executeSetup(SystemConfig &config, float syringe_vol1, float syringe_vol2, int concentration) {
+void executeSetup(SystemConfig &config, float syringe_vol1, float syringe_vol2, int concentration) {
   // Normalize concentration to ratio
   float conc_frac = concentration / 100.0f;
   
@@ -71,8 +69,6 @@ bool executeSetup(SystemConfig &config, float syringe_vol1, float syringe_vol2, 
   Serial.print("%, M2=");
   Serial.print(config.ratio2 * 100, 0);
   Serial.println("%");
-  
-  return true;
 }
 
 /*
@@ -85,10 +81,8 @@ bool executeSetup(SystemConfig &config, float syringe_vol1, float syringe_vol2, 
  *
  * Args:
  *   config: SystemConfig struct to update with prime positions
- * 
- * Returns: true if successful
  */
-bool executePrime(SystemConfig &config) {
+void executePrime(SystemConfig &config) {
   config.prime_pos1 = arduino_pos1;
   config.prime_pos2 = arduino_pos2;
   
@@ -99,8 +93,6 @@ bool executePrime(SystemConfig &config) {
   Serial.print(config.prime_pos1);
   Serial.print(", M2=");
   Serial.println(config.prime_pos2);
-  
-  return true;
 }
 
 // ==================== BOOST PLANNING HELPERS ====================
@@ -407,7 +399,6 @@ ExtrusionPlan prepareExtrude(SystemConfig &config, float total_volume_ml, float 
     extrusionPlan.phase2_speed_m1 = m1.phase2_speed;
     extrusionPlan.phase2_speed_m2 = m2.phase2_speed;
   } else {
-    extrusionPlan.use_two_phase = false;
     extrusionPlan.phase2_speed_m1 = speed1_mms;
     extrusionPlan.phase2_speed_m2 = speed2_mms;
   }

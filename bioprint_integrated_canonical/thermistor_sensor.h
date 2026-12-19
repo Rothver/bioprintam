@@ -1,13 +1,12 @@
 /*
  * BioPrintAM Thermistor Sensor Library
  * ====================================
- * Unified Steinhart-Hart thermistor reading module for all BioPrintAM firmware variants.
  * 
  * Features:
  * - Single function interface: readThermistor(pin, sensorType)
  * - Automatic calibration lookup based on sensor type
- * - ADC resolution handling (unified to 12-bit from config.h)
- * - Steinhart-Hart implementation (no algorithm changes)
+ * - ADC resolution handling (12-bit from config.h)
+ * - Steinhart-Hart implementation
  * - Error detection and invalid reading handling
  * - Batch reading for integrated firmware (readAllThermistors)
  * 

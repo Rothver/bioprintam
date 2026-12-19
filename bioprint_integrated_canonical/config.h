@@ -1,16 +1,11 @@
 /*
  * BioPrintAM Configuration Header
  * ================================
- * Centralized configuration for all motor, thermistor, temperature control,
- * and UI constants across the BioPrintAM firmware ecosystem.
+ * Central configuration for the main firmware: motor, thermistor, heat control and UI constants.
+ * Single source of truth for calibration values
  * 
  * This file is the single source of truth for all calibration values,
  * avoiding duplication across integrated firmware variants and utility sketches.
- * 
- * Standardization Notes:
- * - STEPS_PER_ML: Set to 1009.0f (baseline from motor_controls.ino reference calibration)
- * - ADC Resolution: Unified to 12-bit (4095) for Arduino GIGA board
- * - Thermistor Beta: 3435 for heat mats, 3950 for system sensors
  */
 
 #ifndef CONFIG_H
@@ -41,7 +36,7 @@
 #define POSITION_TOLERANCE 10
 
 // ==================== THERMISTOR CONFIGURATION ====================
-// ADC Resolution: Unified 12-bit for Arduino GIGA
+// ADC Resolution: 12-bit for Arduino GIGA
 #define ADC_MAX_VALUE 4095
 
 // Physical thermistor setup

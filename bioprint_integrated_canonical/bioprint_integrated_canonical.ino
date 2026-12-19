@@ -1,26 +1,13 @@
 /*
- * BioPrint AM - Integrated Control System v3.1 CANONICAL
+ * BioPrint AM - Integrated Control System
  * Arduino GIGA R1 WiFi
  * 
- * CANONICAL CONSOLIDATED VERSION
- * Merged: bioprint_integrated_v3.1_FIXED.ino and bioprint_integrated_v3.1_NO_TEMP_REQ.ino
- * 
- * Integration of:
- * - Improved motor control from syringe_controller_fixed_v2.ino
- * - Complete UI system from BioPrint AM
- * - PID temperature control
- * - Synchronized dual-syringe extrusion
- * 
  * Features:
- * - 15000 step LOAD position (0mL~1600, 10mL~11690)
+ * - Plunger positions: see LOAD_POSITION / ZERO_ML_POSITION in config.h
  * - Synchronized speed control for different concentration ratios
- * - Infinite loop fixes (consecutive arrival + stationary detection)
  * - Full UI with touch control
- * - PID P-only control (Kp=150) for temperature
+ * - PID P-only control (KP_HEAT_MAT/KP_SYRINGE) for temperature
  * - CONDITIONAL: #define SKIP_TEMP_VALIDATION to bypass temperature requirements
- * 
- * FIX: Proper coordinate system using 15000 as LOAD_POSITION
- *      Position 1600 = 0mL (testing apparatus offset)
  * 
  * Hardware:
  * - Arduino GIGA R1 WiFi
@@ -31,13 +18,12 @@
  * 
  * Compilation:
  *   Default: Full temperature validation required
- *   With temp skip: Arduino IDE -> Sketch -> Add #define SKIP_TEMP_VALIDATION
+ *   With temp skip: Uncomment "#define SKIP_TEMP_VALIDATION" below the header
  *   Or compile with: -DSKIP_TEMP_VALIDATION flag
  */
 
 // ==================== CONDITIONAL COMPILATION ====================
 // Uncomment the line below to skip temperature validation
-// This creates the NO_TEMP_REQ variant functionality
 // #define SKIP_TEMP_VALIDATION
 
 #include "Arduino_GigaDisplay_GFX.h"
@@ -58,17 +44,10 @@ GigaDisplay_GFX display;
 Arduino_GigaDisplayTouch touchDetector;
 
 // ==================== MOTOR OBJECTS ====================
-// All motor/heat/thermistor constants are defined in config.h
 TicI2C tic1;
 TicI2C tic2;
 
-// ==================== THERMISTOR CONFIGURATION ====================
-// All thermistor calibration moved to config/config.h
-// Sensor types defined in libraries/thermistor_sensor.h
-// Temperature control state moved to libraries/pid_controller.h
-
 // ==================== STATE MACHINE ====================
-// All state and page enums moved to libraries/state_machine.h
 SystemState current_state = UNINITIALIZED;
 Page currentPage = WELCOME;
 ExtrusionPlan extrusionPlan;
@@ -103,13 +82,7 @@ float cycleTargetVol1 = 0.0;       // Target volume for this cycle
 float cycleTargetVol2 = 0.0;
 
 // ==================== SYSTEM CONFIGURATION ====================
-// SystemConfig struct moved to libraries/state_machine.h
 SystemConfig config;
-
-// ExtrusionValidation struct moved to libraries/state_machine.h
-
-// UI options moved to libraries/state_machine.h
-// Access via: TEMP_OPTIONS[], NUM_TEMP_OPTIONS, etc.
 
 bool lastTouchState = false;
 bool isPrinting = false;
@@ -142,19 +115,6 @@ void triggerEmergencyOff() {
   drawErrorPage("Emergency off pressed");
   currentPage = ERROR_PAGE;
 }
-
-// ==================== UTILITY FUNCTIONS ====================
-// Motor conversion helpers now delegated to libraries/motor_controller.h
-// See motor_controller.h for: mlToSteps, mmsToStepsPerSec, stepsPerSecToTicUnits
-
-// ==================== TEMPERATURE CONTROL FUNCTIONS (from pid_controller.h) ====================
-// updateTemperatures(), computeDualPID(), applyHeatControl() are now defined in libraries/pid_controller.h
-// These are called from the main loop and UI handlers without modification
-
-// ==================== MOTOR CONTROL ====================
-// initializeMotors(), syncPositionToTIC(), startMotorMove(), pollMotorMove(),
-// emergencyHalt() are all defined in motor_controller.h
-
 
 // Maps the current parameter page to the title and unit strings used by
 // drawParameterPage() and handleParameterTouch() for display and bounds.
@@ -192,8 +152,7 @@ void setup() {
   delay(1000);
   
   Serial.println("\n================================");
-  Serial.println("  BIOPRINT AM - INTEGRATED v3.1");
-  Serial.println("  CANONICAL CONSOLIDATED VERSION");
+  Serial.println("  BIOPRINT AM - INTEGRATED");
   
   #ifdef SKIP_TEMP_VALIDATION
     Serial.println("  [NO_TEMP_REQ Variant]");

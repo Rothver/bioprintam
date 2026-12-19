@@ -1884,19 +1884,11 @@ void handlePrintConfirmTouch(int x, int y) {
     
     setState(LOAD);
     
-    if (!executeSetup(config, effectiveVolume(1), effectiveVolume(2), selectedConc)) {
-      drawErrorPage("Setup failed");
-      currentPage = ERROR_PAGE;
-      return;
-    }
+    executeSetup(config, effectiveVolume(1), effectiveVolume(2), selectedConc);
     drawLoadingPage();
     delay(500);
 
-    if (!executePrime(config)) {
-      drawErrorPage("Prime failed");
-      currentPage = ERROR_PAGE;
-      return;
-    }
+    executePrime(config);
     drawLoadingPage();
     delay(500);
     

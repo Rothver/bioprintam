@@ -77,7 +77,7 @@ bool syringesTempReached = false;  // Whether syringe system at target temperatu
  * - Should be called every TEMP_UPDATE_INTERVAL (default 1000ms)
  */
 inline void updateTemperatures() {
-  // Read all 4 thermistors using unified library function
+  // Read all 4 thermistors
   readAllThermistors(currentTemperatures);
   
   // Average heat mat sensors (A0, A1)
