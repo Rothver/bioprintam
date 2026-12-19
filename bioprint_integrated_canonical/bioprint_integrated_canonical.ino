@@ -12,7 +12,7 @@
  * - Synchronized dual-syringe extrusion
  * 
  * Features:
- * - 15000 step LOAD position (0mL~1600, 10mL~11600)
+ * - 15000 step LOAD position (0mL~1600, 10mL~11690)
  * - Synchronized speed control for different concentration ratios
  * - Infinite loop fixes (consecutive arrival + stationary detection)
  * - Full UI with touch control
@@ -73,7 +73,7 @@ SystemState current_state = UNINITIALIZED;
 Page currentPage = WELCOME;
 ExtrusionPlan extrusionPlan;
 
-// System state tracking (temperature stabilization is now in pid_controller.h)
+// System state tracking
 bool systemReady = false;
 unsigned long tempStableTime = 0;
 enum {PHASE_NONE, PHASE_ONE, PHASE_TWO} extrusionPhase = PHASE_NONE;  

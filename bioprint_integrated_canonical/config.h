@@ -107,12 +107,12 @@
 #define BUTTON_TEXT_COLOR 0xFFFF     // White text on buttons
 #define CONFIRM_COLOR 0xA9CF         // Plum (confirm)
 #define CANCEL_COLOR 0xC885          // Red (cancel)
-#define CLEAR_COLOR 0xFD20           // Light color
+#define CLEAR_COLOR 0xFD20           // Orange
 #define HEAT_ACTIVE_COLOR 0xFC60      // Amber (heat active)
 #define DISABLED_COLOR 0x8410        // Gray (unavailable)
 
-// EMERGENCY OFF button (top-right, shown on every page while heat is on).
-// Shared by drawHeatIndicator() and the touch check in loop() so the drawn
+// EMERGENCY OFF button (top-right, shown on every page).
+// Shared by drawEmergencyOffButton() and the touch check in loop() so the drawn
 // button and its touch area can't drift apart.
 #define EMERGENCY_BTN_X 350
 #define EMERGENCY_BTN_Y 5

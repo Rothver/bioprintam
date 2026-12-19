@@ -18,11 +18,7 @@
  * Global Dependencies (must be declared in main sketch):
  * - TicI2C tic1, tic2       // Tic motor objects
  * - long arduino_pos1, arduino_pos2    // Position tracking
- * - SystemState current_state (or equivalent) // State management
  * 
- * Usage:
- *   #include "config/config.h"
- *   #include "libraries/motor_controller.h"
  *   
  *   TicI2C tic1, tic2;
  *   long arduino_pos1 = 0, arduino_pos2 = 0;
@@ -54,10 +50,6 @@ extern TicI2C tic1;
 extern TicI2C tic2;
 extern long arduino_pos1;
 extern long arduino_pos2;
-
-// Optional: State management (used in integrated firmware)
-// If your sketch doesn't have this, comment it out
-// extern SystemState current_state;
 
 // ==================== CONVERSION HELPERS ====================
 
@@ -348,11 +340,10 @@ inline MotorMoveStatus pollMotorMove(MotorMoveState &state){
  * Emergency halt: immediately stops both motors and holds position
  * Used when:
  * - TIC error detected
- * - Position overrun detected
  * - User requests emergency stop
  * - Safety condition violated
  * 
- * Effect: Motors are de-energized and held in current position
+ * Effect: Motors are held in current position
  */
 inline void emergencyHalt() {
   tic1.haltAndHold();

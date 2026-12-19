@@ -103,7 +103,7 @@ inline void updateTemperatures() {
  * Side Effects:
  * - Updates Output_HeatMat (0-255 PWM range)
  * - Updates Output_Syringe (0-255 PWM range)
- * - Disables outputs if temperatures are invalid (<0 indicates sensor error)
+ * - Disables outputs and logs error if either temp reading fails isTempValid()
  * - Disables outputs if the syringe exceeds Setpoint_Syringe by more than
  *   SYRINGE_OVERTEMP_MARGIN (over-temperature backstop; logs a fault once per episode)
  *

@@ -2,8 +2,8 @@
  * BioPrint AM - Extrusion Helper Functions
  * 
  * Contains:
- * - Extrusion validation logic (boost system constraints)
- * - executeExtrude() - two-phase extrusion with adaptive boost
+ * - Extrusion validation logic (syringe capacity + motor speed limits)
+ * - prepareExtrude() - Building move plan
  * - executeSetup() - concentration ratio calculation
  * - executePrime() - prime position memory
  * 
@@ -19,12 +19,10 @@
 #include "config.h"
 #include "state_machine.h"
 
-// Forward declarations 
+// Forward declarations
 extern long arduino_pos1;
 extern long arduino_pos2;
 extern ExtrusionPlan extrusionPlan;
-
-// Motor constants (MM_PER_ML, MM_PER_STEP, STEPS_PER_ML, LOAD_POSITION) come from config.h
 
 // ==================== CONFIGURATION HELPERS ====================
 
@@ -81,9 +79,10 @@ bool executeSetup(SystemConfig &config, float syringe_vol1, float syringe_vol2, 
  * executePrime()
  * 
  * Records the current motor position as the "prime position"
- * This is typically called after a small test extrusion to establish
- * a reference point for the primed system
  * 
+ * Called after Print-Confirm button is selected.
+ * Saves plunger positions, changes state to PRIMED.
+ *
  * Args:
  *   config: SystemConfig struct to update with prime positions
  * 
@@ -170,13 +169,14 @@ inline MotorPhasePlan planMotorPhases(const char* motor_name, float dist_mm, boo
  * 
  * Validates if the requested extrusion is mechanically feasible
  * Checks motor speed constraints and boost system limits
+ * Checks material left in the syringe as well as plunger travel left before the 0 mL position
  * 
  * Boost System Constraints:
- *   - Motors below 1.0 mm/s require a "boost" phase to overcome static friction
- *   - Boost phase runs at 2.0 mm/s for 1.0 second
- *   - Minimum distance for boost: 2.2 mm
- *   - After boost, phase 2 speed must exceed 0.3 mm/s minimum
- *   - Without boost, speed must exceed 0.3 mm/s minimum
+ *   - Motors below SLOW_SPEED_THRESHOLD require a "boost" phase to overcome static friction
+ *   - Boost phase runs at BOOST_SPEED for BOOST_DURATION
+ *   - Minimum distance for boost: MIN_DISTANCE_FOR_BOOST
+ *   - After boost, phase 2 speed must exceed MIN_VIABLE_SPEED
+ *   - Without boost, speed must exceed MIN_VIABLE_SPEED
  * 
  * Args:
  *   config: Current system configuration with ratios and remaining volumes
@@ -318,27 +318,17 @@ ExtrusionValidation validateExtrusion(SystemConfig &config, float total_volume_m
 // ==================== EXTRUSION EXECUTION ====================
 
 /*
- * executeExtrude()
+ * prepareExtrude()
  * 
- * Main extrusion control function with adaptive two-phase boost for slow motors
+ * Plans movement. Does not execute it
  * 
- * Algorithm:
- *   1. Calculates per-motor volumes from ratio and total volume
- *   2. Validates extrusion feasibility (via validateExtrusion)
- *   3. Checks available syringe volumes
- *   4. Determines if boost is needed (either motor < 1.0 mm/s)
- *   5. If boost needed: executes BOTH motors with two phases
- *      - Phase 1: Fixed 1.0 second at higher speed to overcome friction
- *      - Phase 2: Remaining time at calculated speed
- *   6. If no boost: single-phase movement at calculated speeds
- *   7. Updates config.dispensed and config.remaining volumes
- * 
+ * Per motor volume is total multiplied by motor's ratio; If either motor needs a boost, both motors run two phases
+ * dispensed/remaining in either syringe are not updated here
+ *
  * Args:
  *   config: System configuration (ratios, syringe volumes, tracking)
  *   total_volume_ml: Total volume to extrude (distributed by ratio)
- *   print_time_sec: Time to complete extrusion (2-15 seconds typical)
- * 
- * Returns: true if extrusion completed successfully, false if error
+ *   print_time_sec: Time to complete extrusion
  * 
  * Rejects the request (plan.ok = false, state unchanged) if validateExtrusion() fails;
  * otherwise sets current_state to EXTRUDING
@@ -379,7 +369,6 @@ ExtrusionPlan prepareExtrude(SystemConfig &config, float total_volume_ml, float 
   Serial.println("mL)");
   
   // Calculate speeds to finish at same time
-  // speed = distance / time
   float dist1_mm = extrusionPlan.vol1_to_dispense * MM_PER_ML;
   float dist2_mm = extrusionPlan.vol2_to_dispense * MM_PER_ML;
   
@@ -398,12 +387,9 @@ ExtrusionPlan prepareExtrude(SystemConfig &config, float total_volume_ml, float 
   Serial.print(speed2_mms, 3);
   Serial.println(" mm/s");
   
-  // ACCELERATION RAMP for slow motors (< SLOW_SPEED_THRESHOLD mm/s)
-  // To overcome static friction, boost slow motors at startup
   bool motor1_needs_boost = motorNeedsBoost(extrusionPlan.vol1_to_dispense, speed1_mms, print_time_sec);
   bool motor2_needs_boost = motorNeedsBoost(extrusionPlan.vol2_to_dispense, speed2_mms, print_time_sec);
   
-  // If EITHER motor needs boost, BOTH motors do two-phase movement
   extrusionPlan.use_two_phase = (motor1_needs_boost || motor2_needs_boost) && (print_time_sec > BOOST_DURATION);
   
   if (extrusionPlan.use_two_phase) {

@@ -14,12 +14,11 @@
 enum SystemState {
   UNINITIALIZED,      // System just powered on
   LOAD,               // Waiting for syringe loading
-  SETUP,              // Configuration setup (temp, volume, concentration, speed)
+  SETUP,              // Configuration setup (temp, volume, concentration)
   PRIMED,             // Prime run complete, system ready for extrusion
   READY,              // Temperature and setup complete, waiting for extrusion command
   EXTRUDING,          // Currently performing extrusion cycle
-  COMPLETE,           // Extrusion complete, waiting for next action
-  SAFE_MODE           // Error state - motors halted, heaters off
+  COMPLETE           // Extrusion complete, waiting for next action
 };
 
 // ==================== STATE TRANSITION LOGGING ====================
@@ -34,7 +33,6 @@ inline const char* stateToString(SystemState s) {
     case READY:           return "READY";
     case EXTRUDING:       return "EXTRUDING";
     case COMPLETE:        return "COMPLETE";
-    case SAFE_MODE:       return "SAFE_MODE";
     default:              return "UNKNOWN";
   }
 }
@@ -97,7 +95,6 @@ enum Page {
  * Populated by UI user selections and updated during extrusion
  */
 struct SystemConfig {
-  // Concentration ratios (normalized, sum to 1.0)
   float ratio1 = 1.0f;      // Motor 1 fraction of total output
   float ratio2 = 1.0f;      // Motor 2 fraction of total output
   
@@ -115,8 +112,8 @@ struct SystemConfig {
   
   // Prime position memory (step count)
   // Saved after priming for reference
-  long prime_pos1 = 0;        // Will be set to LOAD_POSITION after prime
-  long prime_pos2 = 0;        // Will be set to LOAD_POSITION after prime
+  long prime_pos1 = 0;
+  long prime_pos2 = 0;
 };
 
 // ==================== EXTRUSION VALIDATION STRUCT ====================

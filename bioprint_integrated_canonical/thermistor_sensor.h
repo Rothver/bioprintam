@@ -9,7 +9,7 @@
  * - ADC resolution handling (unified to 12-bit from config.h)
  * - Steinhart-Hart implementation (no algorithm changes)
  * - Error detection and invalid reading handling
- * - Batch reading for integrated firmware (updateAllThermistors)
+ * - Batch reading for integrated firmware (readAllThermistors)
  * 
  * Sensor Types:
  * - HEAT_MAT_SENSOR: Beta 3435K, used on pins A0, A1
@@ -20,7 +20,7 @@
  *   #include "thermistor_sensor.h"
  *   
  *   float temp = readThermistor(A0, HEAT_MAT_SENSOR);
- *   updateAllThermistors(currentTemperatures);
+ *   readAllThermistors(currentTemperatures);
  */
 
 #ifndef THERMISTOR_SENSOR_H

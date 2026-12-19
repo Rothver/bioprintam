@@ -273,7 +273,7 @@ void drawMotorZeroCheckPage() {
   display.setCursor(50, 380);
   display.print("(no load on syringes)");
   
-  // YES button - large green
+  // YES button - large plum
   drawActionButton(50, 480, 180, 120, 10,CONFIRM_COLOR, "YES", &FreeSansBold18pt7b);
   
   // NO button - large red
@@ -338,14 +338,14 @@ void drawCalibrationInProgressPage() {
   
   display.setFont(&FreeSans9pt7b);
   display.setCursor(80, 320);
-  display.print("Establishing 0-15000");
+  display.print("Establishing 0-" + String(LOAD_POSITION));
   display.setCursor(100, 350);
   display.print("reference range");
   
   display.setCursor(50, 430);
   display.print("Step 1: Moving to MIN (0)");
   display.setCursor(50, 470);
-  display.print("Step 2: Moving to MAX (15000)");
+  display.print("Step 2: Moving to MAX (" + String(LOAD_POSITION) + ")");
   
   display.setCursor(100, 560);
   display.print("Please wait...");
@@ -390,7 +390,7 @@ void drawShutdownConfirmPage() {
   // YES button (red, left)
   drawActionButton(50, 520, 160, 100, 10, CANCEL_COLOR, "YES", &FreeSansBold18pt7b);
   
-  // NO button (green, right)
+  // NO button (plum, right)
   drawActionButton(270, 520, 160, 100, 10, CONFIRM_COLOR, "NO", &FreeSansBold18pt7b);
 
   drawEmergencyOffButton();
@@ -536,7 +536,7 @@ void drawHomingPage() {
   display.setCursor(50, 280);
   display.print("1. Moving to load position");
   display.setCursor(65, 310);
-  display.print("(15000 steps)");
+  display.print("(" + String(LOAD_POSITION) + " steps)");
   
   display.setCursor(50, 360);
   display.print("2. Moving to volume position");
@@ -576,7 +576,7 @@ void drawLoadingSyringesPage() {
   display.setCursor(50, 270);
   display.print("1. Press BEGIN HOMING");
   display.setCursor(50, 300);
-  display.print("2. Wait for motors (15000)");
+  display.print("2. Wait for motors (" + String(LOAD_POSITION) + ")");
   display.setCursor(50, 330);
   display.print("3. Insert & fill syringes");
   display.setCursor(50, 360);
@@ -613,7 +613,7 @@ void drawWaitingForSyringesPage() {
   display.print("Motors at loading position!");
   display.setTextColor(TEXT_COLOR);
   display.setCursor(50, 260);
-  display.print("(15000 steps)");
+  display.print("(" + String(LOAD_POSITION) + " steps)");
   
   display.setCursor(50, 330);
   display.print("Now:");
@@ -1882,7 +1882,6 @@ void handlePrintConfirmTouch(int x, int y) {
     drawLoadingPage();
     delay(500);
     
-    // Skip executeLoad - motors are already positioned from homing!
     setState(LOAD);
     
     if (!executeSetup(config, effectiveVolume(1), effectiveVolume(2), selectedConc)) {
@@ -2010,7 +2009,6 @@ void handlePostExtrusionOptionsTouch(int x, int y) {
   // FINISH button
   if (x >= 320 && x <= 440 && y >= 450 && y <= 520) {
     Serial.println("FINISH pressed - returning motors to load position");
-    // Move motors to 15000 (LOAD_POSITION)
       pendingMove.arm(LOAD_POSITION, LOAD_POSITION, 3.0,
                       drawCalibrationInProgressPage, onReturnToLoading, goToPostExtrusionOptionsPage,
                       "Failed to return to load position");
