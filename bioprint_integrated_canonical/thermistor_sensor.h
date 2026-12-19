@@ -1,15 +1,14 @@
 /*
  * BioPrintAM Thermistor Sensor Library
  * ====================================
- * Unified Steinhart-Hart thermistor reading module for all BioPrintAM firmware variants.
  * 
  * Features:
  * - Single function interface: readThermistor(pin, sensorType)
  * - Automatic calibration lookup based on sensor type
- * - ADC resolution handling (unified to 12-bit from config.h)
- * - Steinhart-Hart implementation (no algorithm changes)
+ * - ADC resolution handling (12-bit from config.h)
+ * - Steinhart-Hart implementation
  * - Error detection and invalid reading handling
- * - Batch reading for integrated firmware (updateAllThermistors)
+ * - Batch reading for integrated firmware (readAllThermistors)
  * 
  * Sensor Types:
  * - HEAT_MAT_SENSOR: Beta 3435K, used on pins A0, A1
@@ -20,7 +19,7 @@
  *   #include "thermistor_sensor.h"
  *   
  *   float temp = readThermistor(A0, HEAT_MAT_SENSOR);
- *   updateAllThermistors(currentTemperatures);
+ *   readAllThermistors(currentTemperatures);
  */
 
 #ifndef THERMISTOR_SENSOR_H
@@ -36,7 +35,6 @@ enum SensorType {
 };
 
 // ==================== CALIBRATION LOOKUP TABLE ====================
-// Internal structure to hold calibration data per sensor type
 struct ThermistorCalibration {
   float seriesResistor;
   float nominalResistance;
@@ -44,7 +42,6 @@ struct ThermistorCalibration {
   float betaCoefficient;
 };
 
-// Returns calibration constants based on sensor type
 inline ThermistorCalibration getCalibration(int sensorType) {
   ThermistorCalibration cal;
   
@@ -86,7 +83,6 @@ inline float readThermistor(int pinNumber, int sensorType) {
     return -999.0f;
   }
   
-  // Get calibration data for this sensor type
   ThermistorCalibration cal = getCalibration(sensorType);
   
   // Convert ADC value to resistance using voltage divider equation

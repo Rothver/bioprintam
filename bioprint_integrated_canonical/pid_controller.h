@@ -52,7 +52,6 @@ float Setpoint_Syringe = SETPOINT_SYRINGE;    // Default: 35°C
 // Current temperatures from all 4 thermistors (set by updateTemperatures)
 float currentTemperatures[NUM_THERMISTORS] = {-999, -999, -999, -999};
 
-// Averaged temperatures for control zones
 float Input_HeatMat = 25.0f;      // Average of heat mat sensors (A0, A1)
 float Input_Syringe = 25.0f;      // Average of system sensors (A2, A3)
 
@@ -60,7 +59,6 @@ float Input_Syringe = 25.0f;      // Average of system sensors (A2, A3)
 float Output_HeatMat = 0.0f;
 float Output_Syringe = 0.0f;
 
-// Status flags
 bool heatControlEnabled = false;   // Whether heating is active
 bool syringesTempReached = false;  // Whether syringe system at target temperature
 
@@ -77,16 +75,12 @@ bool syringesTempReached = false;  // Whether syringe system at target temperatu
  * - Should be called every TEMP_UPDATE_INTERVAL (default 1000ms)
  */
 inline void updateTemperatures() {
-  // Read all 4 thermistors using unified library function
   readAllThermistors(currentTemperatures);
   
-  // Average heat mat sensors (A0, A1)
   Input_HeatMat = averageReadings(currentTemperatures[0], currentTemperatures[1]);
   
-  // Average system sensors (A2, A3)
   Input_Syringe = averageReadings(currentTemperatures[2], currentTemperatures[3]);
   
-  // Check if syringes have reached target temperature
   // Temperature is stable when within TEMP_TOLERANCE of setpoint
   if (isTempValid(Input_Syringe) && abs(Input_Syringe - Setpoint_Syringe) <= TEMP_TOLERANCE) {
     syringesTempReached = true;
@@ -103,7 +97,7 @@ inline void updateTemperatures() {
  * Side Effects:
  * - Updates Output_HeatMat (0-255 PWM range)
  * - Updates Output_Syringe (0-255 PWM range)
- * - Disables outputs if temperatures are invalid (<0 indicates sensor error)
+ * - Disables outputs and logs error if either temp reading fails isTempValid()
  * - Disables outputs if the syringe exceeds Setpoint_Syringe by more than
  *   SYRINGE_OVERTEMP_MARGIN (over-temperature backstop; logs a fault once per episode)
  *
@@ -153,12 +147,10 @@ inline void computeDualPID() {
     return;
   }
   
-  // Compute P-only output for heat mat zone
   float error_HeatMat = SETPOINT_HEAT_MAT - Input_HeatMat;
   Output_HeatMat = KP_HEAT_MAT * error_HeatMat;
   Output_HeatMat = constrain(Output_HeatMat, 0.0f, 255.0f);
   
-  // Compute P-only output for syringe zone
   float error_Syringe = Setpoint_Syringe - Input_Syringe;
   Output_Syringe = KP_SYRINGE * error_Syringe;
   Output_Syringe = constrain(Output_Syringe, 0.0f, 255.0f);

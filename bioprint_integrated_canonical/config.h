@@ -1,16 +1,8 @@
 /*
  * BioPrintAM Configuration Header
  * ================================
- * Centralized configuration for all motor, thermistor, temperature control,
- * and UI constants across the BioPrintAM firmware ecosystem.
- * 
- * This file is the single source of truth for all calibration values,
- * avoiding duplication across integrated firmware variants and utility sketches.
- * 
- * Standardization Notes:
- * - STEPS_PER_ML: Set to 1009.0f (baseline from motor_controls.ino reference calibration)
- * - ADC Resolution: Unified to 12-bit (4095) for Arduino GIGA board
- * - Thermistor Beta: 3435 for heat mats, 3950 for system sensors
+ * Central configuration for the main firmware: motor, thermistor, heat control and UI constants.
+ * Single source of truth for calibration values
  */
 
 #ifndef CONFIG_H
@@ -27,21 +19,18 @@
 #define MM_PER_STEP 0.006f
 #define MM_PER_ML 6.05f
 
-// Motor positions
 #define LOAD_POSITION 15000L  // Loading position at top (fully retracted)
 #define ZERO_ML_POSITION 1600L  // Plunger position where a syringe holds 0 mL (testing apparatus offset)
 #define RETRACTION_CRAWL_TARGET -20000L  // steps - far past any real position, so the manual
                                           // zero retraction keeps crawling until the user
                                           // presses the AT ZERO button instead of arriving early
 
-// Speed control
 #define MAX_ACCEL 5000  // steps/s²
 
-// Position tracking tolerance
 #define POSITION_TOLERANCE 10
 
 // ==================== THERMISTOR CONFIGURATION ====================
-// ADC Resolution: Unified 12-bit for Arduino GIGA
+// ADC Resolution: 12-bit for Arduino GIGA
 #define ADC_MAX_VALUE 4095
 
 // Physical thermistor setup
@@ -65,7 +54,6 @@
 #define TEMPERATURE_NOMINAL_SYSTEM 25.0f
 #define BETA_COEFFICIENT_SYSTEM 3950.0f
 
-// Temperature reading update interval
 #define TEMP_UPDATE_INTERVAL 1000  // milliseconds
 
 // ==================== HEAT CONTROL CONFIGURATION ====================
@@ -80,7 +68,6 @@
 #define SETPOINT_SYRINGE 35.0f
 #define KP_SYRINGE 150.0f
 
-// Temperature stabilization criteria
 #define TEMP_STABLE_DURATION 3000  // milliseconds - time temp must be stable
 #define TEMP_TOLERANCE 2.0f        // °C - acceptable deviation from setpoint
 
@@ -107,12 +94,12 @@
 #define BUTTON_TEXT_COLOR 0xFFFF     // White text on buttons
 #define CONFIRM_COLOR 0xA9CF         // Plum (confirm)
 #define CANCEL_COLOR 0xC885          // Red (cancel)
-#define CLEAR_COLOR 0xFD20           // Light color
+#define CLEAR_COLOR 0xFD20           // Orange
 #define HEAT_ACTIVE_COLOR 0xFC60      // Amber (heat active)
 #define DISABLED_COLOR 0x8410        // Gray (unavailable)
 
-// EMERGENCY OFF button (top-right, shown on every page while heat is on).
-// Shared by drawHeatIndicator() and the touch check in loop() so the drawn
+// EMERGENCY OFF button (top-right, shown on every page).
+// Shared by drawEmergencyOffButton() and the touch check in loop() so the drawn
 // button and its touch area can't drift apart.
 #define EMERGENCY_BTN_X 350
 #define EMERGENCY_BTN_Y 5
@@ -144,7 +131,6 @@
 #define PARAM_CONFIRM_BTN_X 320
 
 // ==================== TIMING CONSTANTS ====================
-// Motor zero retraction
 #define RETRACTION_SPEED_MMS 0.5f  // crawl speed while the user watches for physical zero
 
 // Move timeout = expected travel time * factor + margin (covers accel/decel ramps)

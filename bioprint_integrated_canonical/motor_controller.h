@@ -1,7 +1,6 @@
 /*
  * BioPrintAM Motor Controller Library
  * ===================================
- * Unified motor control and TIC stepper driver management for all BioPrintAM firmware variants.
  * 
  * Features:
  * - TIC I2C driver initialization and configuration
@@ -18,11 +17,7 @@
  * Global Dependencies (must be declared in main sketch):
  * - TicI2C tic1, tic2       // Tic motor objects
  * - long arduino_pos1, arduino_pos2    // Position tracking
- * - SystemState current_state (or equivalent) // State management
  * 
- * Usage:
- *   #include "config/config.h"
- *   #include "libraries/motor_controller.h"
  *   
  *   TicI2C tic1, tic2;
  *   long arduino_pos1 = 0, arduino_pos2 = 0;
@@ -54,10 +49,6 @@ extern TicI2C tic1;
 extern TicI2C tic2;
 extern long arduino_pos1;
 extern long arduino_pos2;
-
-// Optional: State management (used in integrated firmware)
-// If your sketch doesn't have this, comment it out
-// extern SystemState current_state;
 
 // ==================== CONVERSION HELPERS ====================
 
@@ -176,7 +167,7 @@ inline void initializeMotors() {
   Wire.begin();
   delay(100);
   
-  // Configure Motor 1 (address 14)
+  // Configure Motor 1
   tic1.setAddress(MOTOR1_ADDRESS);
   delay(10);
   tic1.clearDriverError();
@@ -187,7 +178,7 @@ inline void initializeMotors() {
   tic1.setMaxAccel(MAX_ACCEL * 100L);
   tic1.setMaxDecel(MAX_ACCEL * 100L);
   
-  // Configure Motor 2 (address 15)
+  // Configure Motor 2
   tic2.setAddress(MOTOR2_ADDRESS);
   delay(10);
   tic2.clearDriverError();
@@ -198,7 +189,6 @@ inline void initializeMotors() {
   tic2.setMaxAccel(MAX_ACCEL * 100L);
   tic2.setMaxDecel(MAX_ACCEL * 100L);
   
-  // Read and store initial positions
   long init_pos1 = tic1.getCurrentPosition();
   long init_pos2 = tic2.getCurrentPosition();
   
@@ -348,17 +338,15 @@ inline MotorMoveStatus pollMotorMove(MotorMoveState &state){
  * Emergency halt: immediately stops both motors and holds position
  * Used when:
  * - TIC error detected
- * - Position overrun detected
  * - User requests emergency stop
  * - Safety condition violated
  * 
- * Effect: Motors are de-energized and held in current position
+ * Effect: Motors are held in current position
  */
 inline void emergencyHalt() {
   tic1.haltAndHold();
   tic2.haltAndHold();
   
-  // Update position tracking to current hardware state
   arduino_pos1 = tic1.getCurrentPosition();
   arduino_pos2 = tic2.getCurrentPosition();
 }
