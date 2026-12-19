@@ -1765,7 +1765,7 @@ void handleParameterTouch(int x, int y, int* options, int numOptions, float* tar
   } else if (currentPage == VOLUME1 || currentPage == VOLUME2) {
     step = 0.1f;
     minVal = 0.1f;
-    maxVal = 10.0f;
+    maxVal = VOL_OPTIONS[NUM_VOL_OPTIONS - 1];
   } else if (currentPage == CONCENTRATION) {
     step = 5.0f;
     minVal = CONC_OPTIONS[0];
