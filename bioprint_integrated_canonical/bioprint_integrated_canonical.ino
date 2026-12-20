@@ -200,7 +200,7 @@ void loop() {
 
   int touchX, touchY;
   bool touched = readNewTouch(touchX, touchY);
-  if (touched && isEmergencyOffTouch(touchX, touchY)) {
+  if (touched && (currentPage != SHUTDOWN_COMPLETE) && isEmergencyOffTouch(touchX, touchY)) {
     triggerEmergencyOff();
     return;
   }

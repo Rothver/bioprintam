@@ -453,7 +453,7 @@ void drawShutdownCompletePage() {
   display.setTextColor(TEXT_COLOR);
   
   display.setCursor(80, 350);
-  display.print("Motors: Retracted to zero");
+  display.print("Motors: Retracted to zero and powered off");
   display.setCursor(80, 385);
   display.print("Heaters: OFF");
   display.setCursor(80, 420);
@@ -466,7 +466,6 @@ void drawShutdownCompletePage() {
   display.setFont(&FreeSans9pt7b);
   display.setCursor(80, 600);
   display.print("You may now disconnect power");
-  drawEmergencyOffButton();
   display.endBuffering();
 }
 
@@ -1581,8 +1580,10 @@ void onReturnToLoading(){
 }
 
 void onShutdown(){
-    currentPage = SHUTDOWN_COMPLETE;
-    drawShutdownCompletePage();
+  tic1.deenergize();
+  tic2.deenergize();
+  currentPage = SHUTDOWN_COMPLETE;
+  drawShutdownCompletePage();
 }
 
 void waitingForSyringes() {
