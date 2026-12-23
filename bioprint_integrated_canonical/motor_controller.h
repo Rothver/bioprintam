@@ -49,6 +49,7 @@ extern TicI2C tic1;
 extern TicI2C tic2;
 extern long arduino_pos1;
 extern long arduino_pos2;
+extern bool motorsHomed;
 
 // ==================== CONVERSION HELPERS ====================
 
@@ -238,6 +239,13 @@ inline void haltAndZeroPosition() {
   tic2.haltAndSetPosition(0);
   arduino_pos1 = 0;
   arduino_pos2 = 0;
+  motorsHomed = false;
+}
+
+inline bool motorsAtLoadPosition() {
+  bool atLoad1 = abs(tic1.getCurrentPosition() - LOAD_POSITION) <= POSITION_TOLERANCE;
+  bool atLoad2 = abs(tic2.getCurrentPosition() - LOAD_POSITION) <= POSITION_TOLERANCE;
+  return atLoad1 && atLoad2;
 }
 
 inline void startMotorMove(MotorMoveState &state, long target1, long target2, float speed_mms1, float speed_mms2) {
@@ -349,6 +357,8 @@ inline void emergencyHalt() {
   
   arduino_pos1 = tic1.getCurrentPosition();
   arduino_pos2 = tic2.getCurrentPosition();
+  
+  motorsHomed = false;
 }
 
 #endif  // MOTOR_CONTROLLER_H
