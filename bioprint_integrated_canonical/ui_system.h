@@ -1628,6 +1628,12 @@ void goToWaitingForSyringesPage() {
 void handleMotorZeroCheckTouch(int x, int y) {
   // YES button
   if (x >= 50 && x <= 230 && y >= 480 && y <= 600) {
+    if (motorsHomed && motorsAtLoadPosition()) {
+      Serial.println("Motors already homed at load position - skipping calibration");
+      goToHomePage();
+      return;
+    }
+
     Serial.println("User confirmed motors at zero");
     currentPage = CALIBRATION_IN_PROGRESS;
     drawCalibrationInProgressPage();
@@ -1643,6 +1649,7 @@ void handleMotorZeroCheckTouch(int x, int y) {
   // NO button
   if (x >= 250 && x <= 430 && y >= 480 && y <= 600) {
     Serial.println("User indicated motors NOT at zero - starting retraction");
+    motorsHomed = false;
     currentPage = RETRACTING_TO_ZERO;
 
     // Motors crawl toward RETRACTION_CRAWL_TARGET until the user presses AT ZERO
